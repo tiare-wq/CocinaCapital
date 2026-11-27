@@ -39,6 +39,7 @@ import com.example.cocinacapital.ui.theme.AppColors
 import com.example.cocinacapital.ui.pages.tickets.MisTicketsScreen
 import com.example.cocinacapital.ui.pages.tickets.TicketViewModel
 import com.example.cocinacapital.ui.pages.tickets.TicketViewModelFactory
+import com.example.cocinacapital.ui.pages.tickets.ValidarTicketScreen
 import com.example.cocinacapital.ui.pages.ubicacion.LocationScreen
 import com.example.cocinacapital.ui.pages.ubicacion.UbicacionViewModel
 import com.example.cocinacapital.ui.pages.ubicacion.UbicacionViewModelFactory
@@ -285,10 +286,18 @@ fun AppNavigation() {
                 )
             }
 
+            // VALIDACIÓN DE TICKETS (entrada para el área de personal)
+            composable(AppRoutes.Content.VALIDAR_TICKET) {
+                ValidarTicketScreen(
+                    onVolver = { navController.popBackStack() }
+                )
+            }
+
             // TICKETS
             composable(AppRoutes.Profile.TICKET) {
                 MisTicketsScreen(
                     tickets = ticketUiState.tickets,
+                    usuarioId = requireNotNull(user).id,
                     onVolver = {
                         navController.popBackStack()
                     }
@@ -314,7 +323,7 @@ fun AppNavigation() {
                     tarjetas = tarjetas.toMutableStateList(),
                     onAgregarTarjeta = tarjetasViewModel::agregarTarjeta,
                     onEliminarTarjeta = tarjetasViewModel::eliminarTarjeta
-                    )
+                )
             }
 
             // EDITAR PREFERENCIAS
