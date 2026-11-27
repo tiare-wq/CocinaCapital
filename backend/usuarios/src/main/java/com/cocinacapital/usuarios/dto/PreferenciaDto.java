@@ -1,5 +1,7 @@
-package com.cocinacapital.usuarios.entity;
+package com.cocinacapital.usuarios.dto;
 
+import com.cocinacapital.usuarios.entity.SubtipoPreferencia;
+import com.cocinacapital.usuarios.entity.TipoPreferencia;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
@@ -13,7 +15,7 @@ import java.util.List;
 @Getter
 @NoArgsConstructor
 @Setter
-public class Preferencia {
+public class PreferenciaDto {
 
     @NotNull(message = "El tipo de preferencia es obligatorio")
     @Enumerated(EnumType.STRING)

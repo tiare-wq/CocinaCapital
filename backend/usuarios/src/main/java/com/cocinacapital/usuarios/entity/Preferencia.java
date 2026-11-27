@@ -1,5 +1,13 @@
 package com.cocinacapital.usuarios.entity;
 
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.util.List;
+
 @AllArgsConstructor
 @Getter
 @NoArgsConstructor
@@ -17,6 +25,6 @@ public class Preferencia {
     @Column(nullable = false)
     private TipoPreferencia tipoPreferencia;
 
-    @Columnn(nullable = false)
+    @Column(nullable = false)
     private List<SubtipoPreferencia> listaPreferencias;
 }

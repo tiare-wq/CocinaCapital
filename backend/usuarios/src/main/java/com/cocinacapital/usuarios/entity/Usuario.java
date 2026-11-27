@@ -17,13 +17,13 @@ import java.util.List;
 @Entity
 @Table(
     name = "usuario",
-    uniqueConstraint = {
+    uniqueConstraints = {
         @UniqueConstraint(
             columnNames = {"usuario_id", "tipoPreferencia"}
         )
     }    
 )
-public class Usuario {
+public class Usuario extends UserDetails {
 
     @Id
     private Long usuarioID;

@@ -1,5 +1,8 @@
 package com.cocinacapital.usuarios.entity;
 
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+
 @AllArgsConstructor
 @Getter
 public enum SubtipoPreferencia {
@@ -44,7 +47,7 @@ public enum SubtipoPreferencia {
     VEGETARIANA(
         TipoPreferencia.CULINARIA,
         "Comida Vegetariana"
-    );
+    ),
 
     // MONETARIA
     MENOS_5000(
