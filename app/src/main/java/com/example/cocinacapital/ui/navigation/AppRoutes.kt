@@ -57,6 +57,7 @@ object AppRoutes {
         const val PROMOCION = "promocion"
         const val LOCAL = "local"
         const val PRODUCTO = "producto"
+        const val VALIDAR_TICKET = "validar_ticket"
     }
 
     object Error {

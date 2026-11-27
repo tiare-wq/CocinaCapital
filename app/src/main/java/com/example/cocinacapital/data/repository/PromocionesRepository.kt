@@ -40,7 +40,7 @@ class PromocionesRepository {
             descripcion = "Disfruta de una leche asada y papas rústicas con un descuento especial.",
             descuento = 20,
             fecha_inicio = LocalDateTime(2026, 10, 31, 12, 0, 0, 0),
-            fecha_termino = LocalDateTime(2026, 11, 9, 18, 0, 0, 0),
+            fecha_termino = LocalDateTime(2027, 11, 9, 18, 0, 0, 0),
             imagen = R.drawable.promo1
         ),
 
@@ -72,7 +72,7 @@ class PromocionesRepository {
             descripcion = "Disfruta de mochis y papas tempura en una combinación especial.",
             descuento = 25,
             fecha_inicio = LocalDateTime(2026, 10, 31, 12, 0, 0, 0),
-            fecha_termino = LocalDateTime(2026, 11, 9, 18, 0, 0, 0),
+            fecha_termino = LocalDateTime(2027, 11, 9, 18, 0, 0, 0),
             imagen = R.drawable.promo3
         ),
 
@@ -88,7 +88,7 @@ class PromocionesRepository {
             descripcion = "Prueba el tradicional suspiro limeño junto a unas deliciosas papas a la huancaína.",
             descuento = 20,
             fecha_inicio = LocalDateTime(2026, 10, 31, 12, 0, 0, 0),
-            fecha_termino = LocalDateTime(2026, 11, 9, 18, 0, 0, 0),
+            fecha_termino = LocalDateTime(2027, 11, 9, 18, 0, 0, 0),
             imagen = R.drawable.promo4
         ),
 
@@ -120,7 +120,7 @@ class PromocionesRepository {
             descripcion = "Disfruta de una alternativa fresca y natural con productos seleccionados.",
             descuento = 15,
             fecha_inicio = LocalDateTime(2026, 10, 31, 12, 0, 0, 0),
-            fecha_termino = LocalDateTime(2026, 11, 9, 18, 0, 0, 0),
+            fecha_termino = LocalDateTime(2027, 11, 9, 18, 0, 0, 0),
             imagen = R.drawable.promo6
         )
     )

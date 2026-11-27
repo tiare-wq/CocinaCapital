@@ -12,10 +12,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.cocinacapital.data.model.User
 import com.example.cocinacapital.ui.components.*
-import com.example.cocinacapital.ui.pages.user.UserViewModel
 
 @Composable
 fun LoginScreen(
