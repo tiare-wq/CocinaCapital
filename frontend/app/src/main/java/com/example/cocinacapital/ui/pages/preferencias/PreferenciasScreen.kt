@@ -44,10 +44,22 @@ fun PreferenciasScreen(
     preguntas: List<Pregunta>,
     onLocationClick: () -> Unit
 ) {
-    val respuestas = remember {
-        preguntas.map {
+    val respuestas = remember(user.preferencias, preguntas) {
+        preguntas.map { pregunta ->
+
+            val preferenciasUsuario = user.preferencias
+                .firstOrNull {
+                    it.tipoPreferencia == pregunta.tipoPreferencia
+                }
+                ?.listaPreferencia
+                .orEmpty()
+
             mutableStateListOf<Boolean>().apply {
-                addAll(List(it.options.size) { false })
+                addAll(
+                    pregunta.options.map { option ->
+                        option.answer in preferenciasUsuario
+                    }
+                )
             }
         }
     }
@@ -190,7 +202,7 @@ fun PreferenciasScreen(
                                 )
                             }
 
-                            actualizarUsuario(user.copy(preferencias = nuevasPreferencias as MutableList<Preferencia>))
+                            actualizarUsuario(user.copy(preferencias = nuevasPreferencias.toMutableList()))
                             onLocationClick()
                         }
                     ) {

@@ -1,130 +1,81 @@
 package com.example.cocinacapital.data.repository
 
-import com.example.cocinacapital.data.model.Guarnicion
-import com.example.cocinacapital.data.model.Postre
-import com.example.cocinacapital.data.model.Producto
-import com.example.cocinacapital.data.model.TipoGuarnicion
-import com.example.cocinacapital.data.model.TipoPostre
+import com.example.cocinacapital.data.model.*
+import com.example.cocinacapital.network.ProductoDto
+import com.example.cocinacapital.network.RetrofitClient
 
 class ProductoRepository {
 
-    private val productos = listOf(
+    private var productos: List<Producto> = emptyList()
 
-        // LA PICA DE JUAN
-        Postre(
-            1,
-            "Leche Asada",
-            "Postre tradicional chileno elaborado con leche, huevos y caramelo.",
-            1,
-            2990.0,
-            TipoPostre.REPOSTERIA
-        ),
+    suspend fun cargarProductos() {
 
-        Guarnicion(
-            2,
-            "Papas Rústicas",
-            "Papas doradas al horno con merkén y especias.",
-            1,
-            3490.0,
-            TipoGuarnicion.PAPAS
-        ),
+        val respuesta = RetrofitClient.productos.obtenerTodos()
 
-        // PIZZA NAPOLI
-        Postre(
-            3,
-            "Tiramisú",
-            "Postre italiano con capas de bizcocho, café y crema de mascarpone.",
-            2,
-            4990.0,
-            TipoPostre.REPOSTERIA
-        ),
+        productos = respuesta
+            .filter { it.disponible }
+            .map { convertirProducto(it) }
+    }
 
-        Guarnicion(
-            4,
-            "Papas Fritas",
-            "Papas fritas crujientes acompañadas de salsa de la casa.",
-            2,
-            2990.0,
-            TipoGuarnicion.PAPAS
-        ),
+    private fun convertirProducto(dto: ProductoDto): Producto {
 
-        // SUSHI HOUSE
-        Postre(
-            5,
-            "Mochis",
-            "Dulces japoneses de masa de arroz rellenos de crema.",
-            3,
-            3990.0,
-            TipoPostre.REPOSTERIA
-        ),
+        return when (dto.categoria.uppercase()) {
 
-        Guarnicion(
-            6,
-            "Papas Tempura",
-            "Papas con cobertura crocante inspirada en la preparación japonesa tempura.",
-            3,
-            3490.0,
-            TipoGuarnicion.PAPAS
-        ),
+            "ENTRADA" -> Entrada(
+                dto.id,
+                dto.nombre,
+                dto.descr,
+                dto.localId,
+                dto.precio,
+                TipoEntrada.valueOf(dto.subtipo.uppercase())
+            )
 
-        // SABORES DEL PERÚ
-        Postre(
-            7,
-            "Suspiro Limeño",
-            "Postre peruano de manjar blanco cubierto con merengue.",
-            4,
-            3990.0,
-            TipoPostre.REPOSTERIA
-        ),
+            "PLATO_PRINCIPAL" -> PlatoPrincipal(
+                dto.id,
+                dto.nombre,
+                dto.descr,
+                dto.localId,
+                dto.precio,
+                TipoPlatoPrincipal.valueOf(dto.subtipo.uppercase())
+            )
 
-        Guarnicion(
-            8,
-            "Papas a la Huancaína",
-            "Papas cocidas acompañadas de una cremosa salsa de ají amarillo.",
-            4,
-            4490.0,
-            TipoGuarnicion.PAPAS
-        ),
+            "GUARNICION" -> Guarnicion(
+                dto.id,
+                dto.nombre,
+                dto.descr,
+                dto.localId,
+                dto.precio,
+                TipoGuarnicion.valueOf(dto.subtipo.uppercase())
+            )
 
-        // CAFÉ CENTRAL
-        Postre(
-            9,
-            "Cheesecake de Frutilla",
-            "Tarta cremosa de queso con cubierta de frutillas naturales.",
-            5,
-            4590.0,
-            TipoPostre.TARTA
-        ),
+            "POSTRE" -> Postre(
+                dto.id,
+                dto.nombre,
+                dto.descr,
+                dto.localId,
+                dto.precio,
+                TipoPostre.valueOf(dto.subtipo.uppercase())
+            )
 
-        Postre(
-            10,
-            "Brownie de Chocolate",
-            "Bizcocho húmedo de chocolate con trozos de nueces.",
-            5,
-            3290.0,
-            TipoPostre.REPOSTERIA
-        ),
+            "BEBIDA" -> Bebida(
+                dto.id,
+                dto.nombre,
+                dto.descr,
+                dto.localId,
+                dto.precio,
+                TipoBebida.valueOf(dto.subtipo.uppercase())
+            )
 
-        // GREEN FOOD
-        Postre(
-            11,
-            "Tarta de Frutas",
-            "Tarta artesanal con crema pastelera y frutas frescas de temporada.",
-            6,
-            4290.0,
-            TipoPostre.TARTA
-        ),
-
-        Guarnicion(
-            12,
-            "Papas al Romero",
-            "Papas horneadas con romero, aceite de oliva y especias naturales.",
-            6,
-            3690.0,
-            TipoGuarnicion.PAPAS
-        )
-    )
+            else -> error(
+                "Categoría desconocida: ${dto.categoria}"
+            )
+        }
+    }
 
     fun getProductos(): List<Producto> = productos
-    fun findProductById(id: Long): Producto? = productos.firstOrNull { it.id == id }
+
+    fun findProductById(id: Long): Producto? =
+        productos.firstOrNull {
+            it.id == id
+        }
 }

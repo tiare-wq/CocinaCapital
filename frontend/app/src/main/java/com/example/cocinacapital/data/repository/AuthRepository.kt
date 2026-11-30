@@ -1,5 +1,6 @@
 package com.example.cocinacapital.data.repository
 
+import android.util.Log
 import com.example.cocinacapital.R
 import com.example.cocinacapital.api.client.UsuarioClient
 import com.example.cocinacapital.api.request.UsuarioDto

@@ -9,7 +9,7 @@ data class User(
     var foto: String? = "",
     val preferencias: MutableList<Preferencia> = mutableListOf(),
     val tarjetas: MutableList<Tarjeta> = mutableListOf(),
-    var ubicacionID: Long? = null)
+    var ubicacionID: Long? = 0)
 
 data class Preferencia (
     val tipoPreferencia: TipoPreferencia,

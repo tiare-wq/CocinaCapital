@@ -1,0 +1,10 @@
+com\cocina_capital\ms_productos\MsProductosApplication.class
+com\cocina_capital\ms_productos\config\SecurityConfig.class
+com\cocina_capital\ms_productos\dto\ProductoRequest.class
+com\cocina_capital\ms_productos\entity\Categoria.class
+com\cocina_capital\ms_productos\repository\ProductoRepository.class
+com\cocina_capital\ms_productos\controller\ProductoController$EstadoRequest.class
+com\cocina_capital\ms_productos\entity\Producto.class
+com\cocina_capital\ms_productos\controller\ProductoController.class
+com\cocina_capital\ms_productos\dto\ProductoResponse.class
+com\cocina_capital\ms_productos\service\ProductoService.class

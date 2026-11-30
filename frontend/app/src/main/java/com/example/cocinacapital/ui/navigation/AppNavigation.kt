@@ -4,6 +4,7 @@ package com.example.cocinacapital.ui.navigation
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -188,15 +189,20 @@ fun AppNavigation() {
             }
 
             composable(AppRoutes.Auth.PREFERENCIAS) {
+                val usuarioActual = user
 
-                PreferenciasScreen(
-                    user = requireNotNull(user),
-                    actualizarUsuario = userViewModel::actualizarUsuario,
-                    preguntas = userViewModel.preguntas,
-                    onLocationClick = {
-                        navController.navigate(AppRoutes.Auth.LOCATION)
-                    }
-                )
+                if (usuarioActual != null) {
+                    PreferenciasScreen(
+                        user = usuarioActual,
+                        actualizarUsuario = userViewModel::actualizarUsuario,
+                        preguntas = userViewModel.preguntas,
+                        onLocationClick = {
+                            navController.navigate(AppRoutes.Auth.LOCATION)
+                        }
+                    )
+                } else {
+                    CircularProgressIndicator()
+                }
             }
 
             composable(AppRoutes.Auth.LOCATION) {

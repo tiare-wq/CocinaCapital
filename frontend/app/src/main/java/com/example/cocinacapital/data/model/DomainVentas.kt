@@ -27,7 +27,11 @@ data class Promocion(
     val descuento: Int,
     val imagen: Int,
     val fecha_inicio: LocalDateTime,
-    val fecha_termino: LocalDateTime
+    val fecha_termino: LocalDateTime,
+    val habilitada: Boolean = true,
+    val activa: Boolean = true,
+    val precioOriginal: Double? = null,
+    val precioFinal: Double? = null
 )
 
 @OptIn(ExperimentalTime::class)
@@ -40,6 +44,11 @@ data class Tarjeta(
         require(nroTarjeta.toString().length == 16) {
             "La tarjeta debe tener exactamente 16 números"
         }
-        require(fechaVencimiento >= Clock.System.todayIn(TimeZone.currentSystemDefault()))
+
+        require(
+            fechaVencimiento >= Clock.System.todayIn(
+                TimeZone.currentSystemDefault()
+            )
+        )
     }
 }

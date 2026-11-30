@@ -66,10 +66,6 @@ class UserViewModel: ViewModel() {
                 }
 
                 nuevoUser.preferencias.forEach {
-                    Log.d(
-                        "PREFERENCIAS",
-                        "tipo=${it.tipoPreferencia}, opciones=${it.listaPreferencia}"
-                    )
                 }
             } catch (e: Exception) {
                 _uiState.update {
@@ -95,7 +91,9 @@ class UserViewModel: ViewModel() {
                 )
             }
             try {
+                Log.d("REGISTER", "2. Enviando petición")
                 val result: AuthResponse = authRepository.register(toDto(user))
+                Log.d("REGISTER", "3. Respuesta recibida: $result")
                 val nuevoUser = toEntity(result.usuarioDto)
                 _uiState.update {
                     it.copy(
@@ -233,10 +231,10 @@ class UserViewModel: ViewModel() {
             email = entity.email,
             nombre = entity.name,
             hashPassword = entity.password,
-            urlFoto = entity.foto,
-            preferencias = entity.preferencias.toMutableList(),
-            tarjetas = entity.tarjetas.toMutableList(),
-            ubicacionID = entity.ubicacionID
+            urlFoto = entity.foto?:"",
+            preferencias = entity.preferencias.toMutableList()?:mutableListOf(),
+            tarjetas = entity.tarjetas.toMutableList()?:mutableListOf(),
+            ubicacionID = entity.ubicacionID?:0
         )
     }
     private fun toEntity(usuario: UsuarioDto): User {
@@ -244,10 +242,10 @@ class UserViewModel: ViewModel() {
             email = usuario.email,
             name = usuario.nombre,
             password = usuario.hashPassword,
-            foto = usuario.urlFoto,
-            preferencias = usuario.preferencias.toMutableList(),
-            tarjetas = usuario.tarjetas.toMutableList(),
-            ubicacionID = usuario.ubicacionID
+            foto = usuario.urlFoto?:"",
+            preferencias = usuario.preferencias.toMutableList()?:mutableListOf(),
+            tarjetas = usuario.tarjetas.toMutableList()?:mutableListOf(),
+            ubicacionID = usuario.ubicacionID?:0
         )
     }
 }
