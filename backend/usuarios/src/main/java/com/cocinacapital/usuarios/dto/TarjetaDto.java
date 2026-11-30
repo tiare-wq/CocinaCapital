@@ -1,11 +1,9 @@
-package com.cocinacapital.usuarios.entity;
+package com.cocinacapital.usuarios.dto;
 
-import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
-import lombok.Getter;
+import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 import java.time.LocalDate;
 
@@ -15,12 +13,11 @@ import java.time.LocalDate;
 public class TarjetaDto {
 
     @NotNull(message = "El número de tarjeta es obligatorio")
-    @Positive(message = "El número de tarjeta debe ser positivo")
-    @Size(
-        min = 15,
-        max = 19,
-        message = "El número de la tarjeta debe tener entre 16 y 19 dígitos")
-    private Long nroTarjeta;
+    @Pattern(
+        regexp = "\\d{15,19}",
+        message = "El número de tarjeta debe contener entre 15 y 19 dígitos"
+    )
+    private String nroTarjeta;
 
     @NotNull(message = "La fecha de vencimiento es obligatoria")
     @Future(message = "La tarjeta debe tener una fecha de vencimiento futura")

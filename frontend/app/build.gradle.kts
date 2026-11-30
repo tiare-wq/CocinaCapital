@@ -98,6 +98,14 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
 
+    // API
+    implementation("com.squareup.retrofit2:retrofit:3.0.0") //
+    implementation("com.squareup.retrofit2:converter-gson:3.0.0")
+
+    // Images
+    implementation("io.coil-kt.coil3:coil-compose:3.3.0")
+    implementation("io.coil-kt.coil3:coil-network-okhttp:3.3.0")
+
     // Lector y validación de tickets QR (CameraX + ML Kit)
     implementation("androidx.camera:camera-camera2:1.5.1")
     implementation("androidx.camera:camera-lifecycle:1.5.1")

@@ -12,12 +12,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.cocinacapital.data.model.User
 import com.example.cocinacapital.ui.components.*
+import com.example.cocinacapital.ui.pages.user.UserUiState
 
 @Composable
 fun LoginScreen(
-    onIniciarSesion: (String, String) -> User?,
+    uiStateUser: UserUiState,
+    onIniciarSesion: (String, String) -> Unit,
     onRegistroClick: () -> Unit,
     onLoginSuccess: () -> Unit
 ) {
@@ -26,10 +27,25 @@ fun LoginScreen(
     var password by rememberSaveable { mutableStateOf("") }
     var errorMessage by rememberSaveable { mutableStateOf("") }
 
+    // Observar el resultado del inicio de sesión
+    LaunchedEffect(uiStateUser.user) {
+        if (uiStateUser.user != null) {
+            onLoginSuccess()
+        }
+    }
+
+    // Observar errores del ViewModel
+    LaunchedEffect(uiStateUser.error) {
+        if (uiStateUser.error != null) {
+            errorMessage = uiStateUser.error
+        }
+    }
+
     AuthLayout(
         title = "Vuelve a tu cocina",
         subtitle = "Tu próximo gran plato empieza aquí."
     ) {
+
         AuthField(
             label = "Correo electrónico",
             value = email,
@@ -71,15 +87,12 @@ fun LoginScreen(
 
         AuthPrimaryButton(
             text = "Iniciar sesión",
-            enabled = email.isNotBlank() && password.isNotBlank(),
+            enabled = email.isNotBlank() &&
+                    password.isNotBlank() &&
+                    !uiStateUser.isLoading,
             onClick = {
-                val user =onIniciarSesion(email.trim(), password)
-                if (user != null) {
-                    errorMessage = ""
-                    onLoginSuccess()
-                } else {
-                    errorMessage = "Correo o contraseña incorrectos."
-                }
+                errorMessage = ""
+                onIniciarSesion(email.trim(), password)
             }
         )
 

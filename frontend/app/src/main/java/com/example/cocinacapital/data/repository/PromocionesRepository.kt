@@ -142,24 +142,38 @@ class PromocionesRepository {
         }.take(cantidad)
     }
 
-    fun promocionesSugeridasAlimentacion(cantidad: Int, user: User): List<Promocion> {
+
+    fun promocionesSugeridasAlimentacion(
+        cantidad: Int,
+        user: User
+    ): List<Promocion> {
 
         val preferencias = authRepository.obtenerPreferenciasAlimentacion(user)
+
+        // Evitar que una lista nula provoque un fallo en flatMap
+        val opcionesPreferidas = preferencias
+            .flatMap { it.listaPreferencia.orEmpty() }
+            .toSet()
+
         val promociones = getAllPromociones()
-        val filtradas = promociones.filter {
-            it.local.categorias
-                .any { it.titulo in preferencias.flatMap { it.listaPreferencia } }
-        }
-            .take(cantidad)
+
+        val filtradas = promociones.filter { promocion ->
+            promocion.local.categorias.any { categoria ->
+                categoria.name in opcionesPreferidas
+            }
+        }.take(cantidad)
 
         if (filtradas.size < cantidad) {
             val idsFiltradas = filtradas.map { it.id }.toSet()
 
-            return filtradas + promociones.filter { it.id !in idsFiltradas }
+            return filtradas + promociones
+                .filter { it.id !in idsFiltradas }
                 .take(cantidad - filtradas.size)
         }
+
         return filtradas
     }
+
 
     // Filtrar promociones según búsqueda y categoría.
     fun filtrarPromociones(busqueda: String, categoria: CategoriaRestaurante): List<Promocion> {

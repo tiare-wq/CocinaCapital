@@ -1,30 +1,42 @@
 package com.cocinacapital.usuarios.entity;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.util.List;
-
-@AllArgsConstructor
-@Getter
-@NoArgsConstructor
-@Setter
-
 @Entity
-@Table(name = "preferencia")
+@Table(
+        name = "preferencia",
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        name = "uk_usuario_tipo_preferencia",
+                        columnNames = {"usuario_id", "tipo_preferencia"}
+                )
+        }
+)
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class Preferencia {
 
     @Id
     private Long id;
 
-    // me gustarí que solo los tipos de preferencia n se repítieran por usuario
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(name = "tipo_preferencia", nullable = false)
     private TipoPreferencia tipoPreferencia;
 
-    @Column(nullable = false)
-    private List<SubtipoPreferencia> listaPreferencias;
+    @Convert(converter = SubtipoPreferenciaConverter.class)
+    @Column(name = "subtipos", columnDefinition = "TEXT")
+    private List<SubtipoPreferencia> subtipoPreferencias = new ArrayList<>();
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "usuario_id", nullable = false)
+    private Usuario usuario;
 }

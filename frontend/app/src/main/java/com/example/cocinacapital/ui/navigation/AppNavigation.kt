@@ -61,10 +61,11 @@ fun AppNavigation() {
     // Usuario
     val userViewModel: UserViewModel = viewModel()
     val userUiState by userViewModel.userUiState.collectAsStateWithLifecycle()
-    val estado = userUiState.estado
+    val token = userUiState.token
 
     // Estado de sesión
     val user = userUiState.user
+    var estado = userUiState.estado
 
     // Ubicación
     val context = LocalContext.current
@@ -159,6 +160,7 @@ fun AppNavigation() {
             // AUTENTICACIÓN
             composable(AppRoutes.Auth.INICIO_SESION) {
                 LoginScreen(
+                    userUiState,
                     onIniciarSesion = userViewModel::iniciarSesion,
                     onRegistroClick = {
                         navController.navigate(AppRoutes.Auth.REGISTRO)
@@ -186,6 +188,7 @@ fun AppNavigation() {
             }
 
             composable(AppRoutes.Auth.PREFERENCIAS) {
+
                 PreferenciasScreen(
                     user = requireNotNull(user),
                     actualizarUsuario = userViewModel::actualizarUsuario,
@@ -297,7 +300,7 @@ fun AppNavigation() {
             composable(AppRoutes.Profile.TICKET) {
                 MisTicketsScreen(
                     tickets = ticketUiState.tickets,
-                    usuarioId = requireNotNull(user).id,
+                    usuarioId = 1,
                     onVolver = {
                         navController.popBackStack()
                     }
@@ -317,12 +320,10 @@ fun AppNavigation() {
 
             // TARJETA
             composable(AppRoutes.Profile.TARJETA) {
-                val tarjetas = tarjetasViewModel.obtenerTarjetasUsuario(requireNotNull(user).id)
                 TarjetaScreen(
-                    user = requireNotNull(user),
-                    tarjetas = tarjetas.toMutableStateList(),
-                    onAgregarTarjeta = tarjetasViewModel::agregarTarjeta,
-                    onEliminarTarjeta = tarjetasViewModel::eliminarTarjeta
+                    tarjetas = requireNotNull(user).tarjetas,
+                    onAgregarTarjeta = userViewModel::agregarTarjeta,
+                    onEliminarTarjeta = userViewModel::eliminarTarjeta
                 )
             }
 

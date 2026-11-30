@@ -32,8 +32,7 @@ data class Promocion(
 
 @OptIn(ExperimentalTime::class)
 data class Tarjeta(
-    val userID: Long,
-    val nroTarjeta: Long,
+    val nroTarjeta: String,
     val fechaVencimiento: LocalDate,
     val prioritaria: Boolean
 ) {

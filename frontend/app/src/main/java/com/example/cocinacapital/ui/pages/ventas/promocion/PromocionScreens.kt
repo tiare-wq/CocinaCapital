@@ -381,7 +381,7 @@ fun PromocionScreenPrivado(
                     // BOTON DE CANJE
                     Button(
                         onClick = {
-                            val canjeado = onCanjear(user.id, promocion)
+                            val canjeado = onCanjear(1, promocion)
                                   if (canjeado) {
                                       onTicketClick()
                                   }},

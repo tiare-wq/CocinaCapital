@@ -3,11 +3,19 @@ package com.cocinacapital.usuarios.service;
 
 import com.cocinacapital.usuarios.dto.UsuarioDto;
 import com.cocinacapital.usuarios.entity.Usuario;
+import com.cocinacapital.usuarios.exception.ResourceNotFoundException;
+import com.cocinacapital.usuarios.mapper.PreferenciaMapper;
+import com.cocinacapital.usuarios.mapper.TarjetaMapper;
+import com.cocinacapital.usuarios.mapper.UsuarioMapper;
+import com.cocinacapital.usuarios.repository.PreferenciaRepository;
+import com.cocinacapital.usuarios.repository.TarjetaRepository;
 import com.cocinacapital.usuarios.repository.UsuarioRepository;
 
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -16,9 +24,16 @@ import java.util.List;
 @Service
 @Slf4j
 @RequiredArgsConstructor
+@Transactional
 public class UsuarioService {
 
+    private final UsuarioMapper usuarioMapper;
+    private final PreferenciaMapper preferenciaMapper;
+    private final TarjetaMapper tarjetaMapper;
+
     private final UsuarioRepository usuarioRepository;
+    private final PreferenciaRepository preferenciaRepository;
+    private final TarjetaRepository tarjetaRepository;
     private final PasswordEncoder passwordEncoder;
 
     // ==================================
@@ -26,10 +41,10 @@ public class UsuarioService {
     // ==================================
 
     // REGISTRAR USUARIO
-    public Usuario crearUsuario(UsuarioDto usuarioDto) {
+    public UsuarioDto crearUsuario(UsuarioDto usuarioDto) {
 
         if (usuarioRepository.existsByEmail(usuarioDto.getEmail())) {
-            throw new IllegalArgumentException(
+            throw new ResourceNotFoundException(
                 "El email ya se encuentra registrado"
             );
         }
@@ -40,21 +55,33 @@ public class UsuarioService {
         usuario.setNombre(usuarioDto.getNombre());
 
         // Encriptar contraseña
-        usuario.setPassword(
-            passwordEncoder.encode(usuarioDto.getPassword())
+        usuario.setHashPassword(
+            passwordEncoder.encode(usuarioDto.getHashPassword())
         );
 
         usuario.setUrlFoto(usuarioDto.getUrlFoto());
-        usuario.setPreferencias(usuarioDto.getPreferencias());
-        usuario.setTarjetas(usuarioDto.getTarjetas());
         usuario.setUbicacionID(usuarioDto.getUbicacionID());
 
         Usuario usuarioGuardado = usuarioRepository.save(usuario);
 
+        usuarioGuardado.setPreferencias(usuarioDto.getPreferencias()
+                        .stream()
+                        .map(x -> preferenciaMapper.toEntity(x, usuarioGuardado))
+                        .toList()
+        );
+        preferenciaRepository.saveAll(usuario.getPreferencias());
+
+        usuarioGuardado.setTarjetas(usuarioDto.getTarjetas()
+                .stream()
+                .map(x -> tarjetaMapper.toEntity(x, usuarioGuardado))
+                .toList()
+        );
+        tarjetaRepository.saveAll(usuarioGuardado.getTarjetas());
+
         log.info("Usuario registrado correctamente: {}", usuarioGuardado.getEmail());
         log.debug("Usario: {}", usuarioGuardado);
 
-        return usuarioGuardado;
+        return usuarioMapper.toDto(usuarioGuardado);
     }
 
     // ==================================
@@ -62,9 +89,12 @@ public class UsuarioService {
     // ==================================
 
     // OBTENER TODOS LOS USUARIOS
-    public List<Usuario> obtenerUsuarios() {
+    public List<UsuarioDto> obtenerUsuarios(Pageable pageable) {
 
-        return usuarioRepository.findAll();
+        return usuarioRepository.findAll(pageable)
+            .stream()
+            .map(user -> usuarioMapper.toDto(user))
+            .toList();
     }
 
     // OBTENER USUARIO BY ID
@@ -72,21 +102,23 @@ public class UsuarioService {
 
         return usuarioRepository.findById(id)
             .orElseThrow(() ->
-                new IllegalArgumentException(
+                new ResourceNotFoundException(
                     "No existe un usuario con el ID: " + id
                 )
             );
-    }
+        }
 
     // OBTENER USUARIO BY EMAIL
-    public Usuario obtenerUsuarioByEmail(String email) {
+    public UsuarioDto obtenerUsuarioByEmail(String email) {
 
-        return usuarioRepository.findByEmail(email)
+        Usuario entity = usuarioRepository.findByEmail(email)
             .orElseThrow(() ->
-                new IllegalArgumentException(
+                new ResourceNotFoundException(
                     "No existe un usuario con el email: " + email
                 )
             );
+
+        return usuarioMapper.toDto(entity);
     }
 
     // ==================================
@@ -94,7 +126,7 @@ public class UsuarioService {
     // ==================================
 
     // ACTUALIZAR USUARIO
-    public Usuario actualizarUsuario(Long id, UsuarioDto usuarioDto) {
+    public UsuarioDto actualizarUsuario(Long id, UsuarioDto usuarioDto) {
 
         Usuario usuario = obtenerUsuarioById(id);
 
@@ -111,24 +143,36 @@ public class UsuarioService {
         usuario.setNombre(usuarioDto.getNombre());
 
         // Actualizar contraseña solamente si fue proporcionada
-        if (usuarioDto.getPassword() != null
-                && !usuarioDto.getPassword().isBlank()) {
+        if (usuarioDto.getHashPassword() != null
+                && !usuarioDto.getHashPassword().isBlank()) {
 
-            usuario.setPassword(
-                passwordEncoder.encode(usuarioDto.getPassword())
+            usuario.setHashPassword(
+                passwordEncoder.encode(usuarioDto.getHashPassword())
             );
         }
 
         usuario.setUrlFoto(usuarioDto.getUrlFoto());
-        usuario.setPreferencias(usuarioDto.getPreferencias());
-        usuario.setTarjetas(usuarioDto.getTarjetas());
         usuario.setUbicacionID(usuarioDto.getUbicacionID());
 
         Usuario usuarioActualizado = usuarioRepository.save(usuario);
 
+        usuarioActualizado.setPreferencias(usuarioDto.getPreferencias()
+                .stream()
+                .map(x -> preferenciaMapper.toEntity(x, usuarioActualizado))
+                .toList()
+        );
+        preferenciaRepository.saveAll(usuarioActualizado.getPreferencias());
+
+        usuarioActualizado.setTarjetas(usuarioDto.getTarjetas()
+                .stream()
+                .map(x -> tarjetaMapper.toEntity(x, usuarioActualizado))
+                .toList()
+        );
+        tarjetaRepository.saveAll(usuarioActualizado.getTarjetas());
+
         log.info("Usuario actualizado: {}", usuarioActualizado.getEmail());
 
-        return usuarioActualizado;
+        return usuarioMapper.toDto(usuarioActualizado);
     }
 
     // ==================================
@@ -150,7 +194,7 @@ public class UsuarioService {
     // ==================================
 
     // LOGIN
-    public Usuario login(String email, String password) {
+    public UsuarioDto login(String email, String password) {
 
         // Buscar usuario por email
         Usuario usuario = usuarioRepository.findByEmail(email)
@@ -161,7 +205,7 @@ public class UsuarioService {
             );
 
         // Comprobar contraseña
-        if (!passwordEncoder.matches(password, usuario.getPassword())) {
+        if (!passwordEncoder.matches(password, usuario.getHashPassword())) {
 
             throw new IllegalArgumentException(
                 "Email o contraseña incorrectos"
@@ -170,6 +214,6 @@ public class UsuarioService {
 
         log.info("Inicio de sesión exitoso: {}", usuario.getEmail());
 
-        return usuario;
+        return usuarioMapper.toDto(usuario);
     }
 }

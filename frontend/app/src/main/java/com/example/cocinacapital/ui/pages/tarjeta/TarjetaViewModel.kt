@@ -1,6 +1,7 @@
 package com.example.cocinacapital.ui.pages.tarjeta
 
 import androidx.lifecycle.ViewModel
+import com.example.cocinacapital.api.request.UsuarioDto
 import com.example.cocinacapital.data.AppContainer
 import com.example.cocinacapital.data.model.Tarjeta
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -9,7 +10,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlin.time.ExperimentalTime
 
 data class TarjetaUiState(
-    val isLoading: Boolean = false
+    val isLoading: Boolean = false,
+    val error: String? = null
 )
 
 @OptIn(ExperimentalTime::class)
@@ -18,14 +20,10 @@ class TarjetaViewModel: ViewModel() {
     val tarjetaUiState: StateFlow<TarjetaUiState> = _uiState.asStateFlow()
     val tarjetaRepository = AppContainer.tarjetaRepository
 
-    fun agregarTarjeta(tarjeta: Tarjeta): Boolean {
-        return tarjetaRepository.agregarTarjeta(tarjeta)
+    suspend fun agregarTarjeta(tarjeta: Tarjeta, token: String): UsuarioDto {
+        return tarjetaRepository.agregarTarjeta(tarjeta, token)
     }
-    fun eliminarTarjeta(nroTarjeta: Long): Boolean {
-        return tarjetaRepository.eliminarTarjeta(nroTarjeta)
-    }
-
-    fun obtenerTarjetasUsuario(id: Long): List<Tarjeta> {
-        return tarjetaRepository.obtenerTarjetasUsuario(id)
+    suspend fun eliminarTarjeta(nroTarjeta: String, token: String): UsuarioDto {
+        return tarjetaRepository.eliminarTarjeta(nroTarjeta, token)
     }
 }

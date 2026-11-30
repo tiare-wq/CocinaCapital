@@ -18,7 +18,7 @@ import com.example.cocinacapital.ui.components.*
 @Composable
 fun RegistroScreen(
     onBackClick: () -> Unit,
-    onRegistrarse: (String, String, String) -> Unit,
+    onRegistrarse: (User) -> Unit,
     onPreferenciasClick: () -> Unit
 ) {
     var email by rememberSaveable { mutableStateOf("") }
@@ -90,7 +90,7 @@ fun RegistroScreen(
             text = "Registrarse",
             enabled = formularioValido,
             onClick = {
-                onRegistrarse(email, username, password)
+                onRegistrarse(User(email, username, password))
                 onPreferenciasClick()
             }
         )

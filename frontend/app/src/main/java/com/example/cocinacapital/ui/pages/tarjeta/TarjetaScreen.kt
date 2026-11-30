@@ -11,15 +11,15 @@ import com.example.cocinacapital.data.model.Tarjeta
 import com.example.cocinacapital.data.model.User
 import com.example.cocinacapital.ui.components.CocinaLayout
 import com.example.cocinacapital.ui.components.TarjetaBlanca
+import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlin.time.ExperimentalTime
 
 @ExperimentalTime
 @Composable
 fun TarjetaScreen(
-    user: User,
-    onAgregarTarjeta: (Tarjeta) -> Boolean,
-    onEliminarTarjeta: (Long) -> Boolean,
+    onAgregarTarjeta: suspend (Tarjeta) -> Boolean,
+    onEliminarTarjeta: suspend (String) -> Boolean,
     tarjetas: MutableList<Tarjeta>
 ) {
     var mostrarDialogo by remember { mutableStateOf(false) }
@@ -29,6 +29,8 @@ fun TarjetaScreen(
 
     val tarjetaPrioritaria = tarjetas.firstOrNull { it.prioritaria }
     val noPrioritarias = tarjetas.filter { !it.prioritaria }
+
+    val scope = rememberCoroutineScope()
 
     CocinaLayout(
         title = "Mis tarjetas",
@@ -56,11 +58,13 @@ fun TarjetaScreen(
 
                 OutlinedButton(
                     onClick = {
-                        val eliminada = onEliminarTarjeta(
-                            tarjetaPrioritaria.nroTarjeta
-                        )
-                        if (eliminada) {
-                            tarjetas.remove(tarjetaPrioritaria)
+                        scope.launch {
+                            val eliminada = onEliminarTarjeta(
+                                tarjetaPrioritaria.nroTarjeta
+                            )
+                            if (eliminada) {
+                                tarjetas.remove(tarjetaPrioritaria)
+                            }
                         }
                     },
                     modifier = Modifier.fillMaxWidth()
@@ -89,12 +93,14 @@ fun TarjetaScreen(
 
                     OutlinedButton(
                         onClick = {
-                            val eliminada = onEliminarTarjeta(
-                                tarjeta.nroTarjeta
-                            )
+                            scope.launch {
+                                val eliminada = onEliminarTarjeta(
+                                    tarjeta.nroTarjeta
+                                )
 
-                            if (eliminada) {
-                                tarjetas.remove(tarjeta)
+                                if (eliminada) {
+                                    tarjetas.remove(tarjeta)
+                                }
                             }
                         },
                         modifier = Modifier.fillMaxWidth()
@@ -174,7 +180,7 @@ fun TarjetaScreen(
             confirmButton = {
                 TextButton(
                     onClick = {
-                        val numero = numeroTarjeta.toLongOrNull()
+                        val numero = numeroTarjeta
                         val fecha = try {
                             LocalDate.parse(fechaVencimiento)
                         } catch (e: Exception) {
@@ -182,7 +188,7 @@ fun TarjetaScreen(
                         }
 
                         when {
-                            numero == null || numeroTarjeta.length != 16 -> {
+                            numero.isBlank() || numeroTarjeta.length != 16 -> {
                                 mensajeError = "Ingresa un número válido de 16 dígitos."
                             }
 
@@ -191,20 +197,21 @@ fun TarjetaScreen(
                             }
 
                             else -> {
-                                val nuevaTarjeta = Tarjeta(
-                                    user.id,
-                                    numero,
-                                    fecha,
-                                    false
-                                )
+                                scope.launch {
+                                    val nuevaTarjeta = Tarjeta(
+                                        numero,
+                                        fecha,
+                                        false
+                                    )
 
-                                val agregada = onAgregarTarjeta(nuevaTarjeta)
+                                    val agregada = onAgregarTarjeta(nuevaTarjeta)
 
-                                if (agregada) {
-                                    tarjetas.add(nuevaTarjeta)
-                                    mostrarDialogo = false
-                                } else {
-                                    mensajeError = "Esta tarjeta ya está registrada."
+                                    if (agregada) {
+                                        tarjetas.add(nuevaTarjeta)
+                                        mostrarDialogo = false
+                                    } else {
+                                        mensajeError = "Esta tarjeta ya está registrada."
+                                    }
                                 }
                             }
                         }

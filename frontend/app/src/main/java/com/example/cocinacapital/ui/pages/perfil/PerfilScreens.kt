@@ -1,7 +1,7 @@
 package com.example.cocinacapital.ui.pages.perfil
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
+import com.example.cocinacapital.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -20,6 +21,11 @@ import com.example.cocinacapital.data.model.User
 import com.example.cocinacapital.ui.components.BtnOption
 import com.example.cocinacapital.ui.components.CocinaLayout
 import com.example.cocinacapital.ui.theme.AppColors
+
+import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import androidx.compose.ui.platform.LocalContext
+import coil3.request.crossfade
 
 @Composable
 fun PerfilScreenPrivado(
@@ -47,12 +53,18 @@ fun PerfilScreenPrivado(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
 
-                Image(
-                    painter = painterResource(user.foto),
+                AsyncImage(
+                    model = ImageRequest.Builder(LocalContext.current)
+                        .data(user.foto)
+                        .crossfade(true)
+                        .build(),
                     contentDescription = "Foto de perfil",
                     modifier = Modifier
                         .size(105.dp)
-                        .clip(CircleShape)
+                        .clip(CircleShape),
+                    contentScale = ContentScale.Crop,
+                    error = painterResource(R.drawable.default_profile),
+                    placeholder = painterResource(R.drawable.default_profile)
                 )
 
                 Spacer(Modifier.height(14.dp))

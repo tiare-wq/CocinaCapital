@@ -24,7 +24,7 @@ class TicketViewModel(var user: User?): ViewModel() {
     init {
         if (user != null) {
             _uiState.update { it.copy(
-                tickets = ticketsRepository.obtenerTickets(requireNotNull(user).id)
+                tickets = ticketsRepository.obtenerTickets(1)
             )}
         }
     }

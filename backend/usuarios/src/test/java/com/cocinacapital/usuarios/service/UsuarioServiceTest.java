@@ -1,0 +1,222 @@
+package com.cocinacapital.usuarios.service;
+
+import com.cocinacapital.usuarios.dto.UsuarioDto;
+import com.cocinacapital.usuarios.entity.Usuario;
+import com.cocinacapital.usuarios.exception.ResourceNotFoundException;
+import com.cocinacapital.usuarios.mapper.UsuarioMapper;
+import com.cocinacapital.usuarios.repository.PreferenciaRepository;
+import com.cocinacapital.usuarios.repository.TarjetaRepository;
+import com.cocinacapital.usuarios.repository.UsuarioRepository;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+import java.util.List;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+class UsuarioServiceTest {
+
+    @Mock UsuarioMapper usuarioMapper;
+    @Mock UsuarioRepository usuarioRepository;
+    @Mock PreferenciaRepository preferenciaRepository;
+    @Mock TarjetaRepository tarjetaRepository;
+    @Mock PasswordEncoder passwordEncoder;
+
+    @InjectMocks
+    UsuarioService usuarioService;
+
+    private Usuario usuarioBase() {
+        Usuario usuario = new Usuario();
+        usuario.setUsuarioID(1L);
+        usuario.setEmail("ana@outlook.com");
+        usuario.setNombre("Ana");
+        usuario.setHashPassword("hash");
+        return usuario;
+    }
+
+    private UsuarioDto dtoBase() {
+        UsuarioDto dto = new UsuarioDto();
+        dto.setId(1L);
+        dto.setEmail("ana@outlook.com");
+        dto.setNombre("Ana");
+        dto.setHashPassword("password123");
+        dto.setPreferencias(List.of());
+        dto.setTarjetas(List.of());
+        return dto;
+    }
+
+    @Test
+    void crearUsuario_debeGuardarUsuarioYDevolverDto() {
+        UsuarioDto request = dtoBase();
+        Usuario guardado = usuarioBase();
+        UsuarioDto esperado = dtoBase();
+
+        when(usuarioRepository.existsByEmail(request.getEmail())).thenReturn(false);
+        when(passwordEncoder.encode("password123")).thenReturn("hash");
+        when(usuarioRepository.save(any(Usuario.class))).thenReturn(guardado);
+        when(usuarioMapper.toDto(guardado)).thenReturn(esperado);
+
+        UsuarioDto resultado = usuarioService.crearUsuario(request);
+
+        assertSame(esperado, resultado);
+        verify(usuarioRepository).save(any(Usuario.class));
+        verify(passwordEncoder).encode("password123");
+        verify(preferenciaRepository).saveAll(anyList());
+        verify(tarjetaRepository).saveAll(anyList());
+    }
+
+    @Test
+    void crearUsuario_debeRechazarEmailDuplicado() {
+        UsuarioDto request = dtoBase();
+        when(usuarioRepository.existsByEmail(request.getEmail())).thenReturn(true);
+
+        assertThrows(ResourceNotFoundException.class,
+                () -> usuarioService.crearUsuario(request));
+
+        verify(usuarioRepository, never()).save(any());
+        verifyNoInteractions(passwordEncoder);
+    }
+
+    @Test
+    void obtenerUsuarios_debeConvertirResultadosAPageableDto() {
+        Usuario usuario = usuarioBase();
+        UsuarioDto esperado = dtoBase();
+        var pageable = PageRequest.of(0, 10);
+
+        when(usuarioRepository.findAll(pageable))
+                .thenReturn(new PageImpl<>(List.of(usuario)));
+        when(usuarioMapper.toDto(usuario)).thenReturn(esperado);
+
+        List<UsuarioDto> resultado = usuarioService.obtenerUsuarios(pageable);
+
+        assertEquals(1, resultado.size());
+        assertSame(esperado, resultado.get(0));
+        verify(usuarioRepository).findAll(pageable);
+    }
+
+    @Test
+    void obtenerUsuarioById_debeDevolverUsuarioExistente() {
+        Usuario usuario = usuarioBase();
+        when(usuarioRepository.findById(1L)).thenReturn(Optional.of(usuario));
+
+        assertSame(usuario, usuarioService.obtenerUsuarioById(1L));
+    }
+
+    @Test
+    void obtenerUsuarioById_debeLanzarExcepcionSiNoExiste() {
+        when(usuarioRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class,
+                () -> usuarioService.obtenerUsuarioById(99L));
+    }
+
+    @Test
+    void obtenerUsuarioByEmail_debeDevolverDto() {
+        Usuario usuario = usuarioBase();
+        UsuarioDto esperado = dtoBase();
+        when(usuarioRepository.findByEmail("ana@outlook.com"))
+                .thenReturn(Optional.of(usuario));
+        when(usuarioMapper.toDto(usuario)).thenReturn(esperado);
+
+        assertSame(esperado, usuarioService.obtenerUsuarioByEmail("ana@outlook.com"));
+    }
+
+    @Test
+    void obtenerUsuarioByEmail_debeLanzarExcepcionSiNoExiste() {
+        when(usuarioRepository.findByEmail("no@outlook.com"))
+                .thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class,
+                () -> usuarioService.obtenerUsuarioByEmail("no@outlook.com"));
+    }
+
+    @Test
+    void actualizarUsuario_debeActualizarDatosYConservarPasswordSiNoSeEnvia() {
+        Usuario existente = usuarioBase();
+        UsuarioDto request = dtoBase();
+        request.setNombre("Ana María");
+        request.setHashPassword(null);
+
+        when(usuarioRepository.findById(1L)).thenReturn(Optional.of(existente));
+        when(usuarioRepository.save(existente)).thenReturn(existente);
+        when(usuarioMapper.toDto(existente)).thenReturn(request);
+
+        UsuarioDto resultado = usuarioService.actualizarUsuario(1L, request);
+
+        assertSame(request, resultado);
+        assertEquals("Ana María", existente.getNombre());
+        assertEquals("hash", existente.getHashPassword());
+        verify(passwordEncoder, never()).encode(anyString());
+        verify(preferenciaRepository).saveAll(anyList());
+        verify(tarjetaRepository).saveAll(anyList());
+    }
+
+    @Test
+    void actualizarUsuario_debeRechazarEmailUsadoPorOtroUsuario() {
+        Usuario existente = usuarioBase();
+        UsuarioDto request = dtoBase();
+        request.setEmail("otro@outlook.com");
+
+        when(usuarioRepository.findById(1L)).thenReturn(Optional.of(existente));
+        when(usuarioRepository.existsByEmail("otro@outlook.com")).thenReturn(true);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> usuarioService.actualizarUsuario(1L, request));
+
+        verify(usuarioRepository, never()).save(any());
+    }
+
+    @Test
+    void eliminarUsuario_debeEliminarUsuarioExistente() {
+        Usuario usuario = usuarioBase();
+        when(usuarioRepository.findById(1L)).thenReturn(Optional.of(usuario));
+
+        assertDoesNotThrow(() -> usuarioService.eliminarUsuario(1L));
+
+        verify(usuarioRepository).delete(usuario);
+    }
+
+    @Test
+    void login_debeDevolverDtoConCredencialesValidas() {
+        Usuario usuario = usuarioBase();
+        UsuarioDto esperado = dtoBase();
+        when(usuarioRepository.findByEmail("ana@outlook.com"))
+                .thenReturn(Optional.of(usuario));
+        when(passwordEncoder.matches("password123", "hash")).thenReturn(true);
+        when(usuarioMapper.toDto(usuario)).thenReturn(esperado);
+
+        assertSame(esperado, usuarioService.login("ana@outlook.com", "password123"));
+    }
+
+    @Test
+    void login_debeRechazarPasswordIncorrecta() {
+        Usuario usuario = usuarioBase();
+        when(usuarioRepository.findByEmail("ana@outlook.com"))
+                .thenReturn(Optional.of(usuario));
+        when(passwordEncoder.matches("incorrecta", "hash")).thenReturn(false);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> usuarioService.login("ana@outlook.com", "incorrecta"));
+
+        verifyNoInteractions(usuarioMapper);
+    }
+
+    @Test
+    void login_debeRechazarEmailInexistente() {
+        when(usuarioRepository.findByEmail("no@outlook.com"))
+                .thenReturn(Optional.empty());
+
+        assertThrows(IllegalArgumentException.class,
+                () -> usuarioService.login("no@outlook.com", "password123"));
+    }
+}

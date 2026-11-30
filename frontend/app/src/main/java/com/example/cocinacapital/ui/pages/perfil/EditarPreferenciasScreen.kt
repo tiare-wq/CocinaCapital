@@ -26,7 +26,7 @@ fun EditarPreferenciasScreen(
     var indiceActual by remember { mutableIntStateOf(0) }
 
     // Recuperar las preferencias que ya tiene el usuario
-    val respuestas = remember(user.id, user.preferencias, preguntas) {
+    val respuestas = remember(user, user.preferencias, preguntas) {
         preguntas.map { pregunta ->
 
             val preferenciaActual = user.preferencias.firstOrNull {

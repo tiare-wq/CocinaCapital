@@ -7,25 +7,23 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
-@AllArgsConstructor
-@Getter
-@NoArgsConstructor
-@Setter
+import org.springframework.security.core.CredentialsContainer;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
 
 @Entity
-@Table(
-    name = "usuario",
-    uniqueConstraints = {
-        @UniqueConstraint(
-            columnNames = {"usuario_id", "tipoPreferencia"}
-        )
-    }    
-)
-public class Usuario extends UserDetails {
+@Table(name = "usuario")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+public class Usuario implements UserDetails, CredentialsContainer {
 
     @Id
+    @Column(name = "usuario_id")
     private Long usuarioID;
 
     @Column(nullable = false, unique = true)
@@ -34,19 +32,46 @@ public class Usuario extends UserDetails {
     @Column(nullable = false)
     private String nombre;
 
-    @Column(nullable = false)
-    private String password;
+    @Column(name = "hash_password", nullable = false)
+    private String hashPassword;
 
+    @Column(name = "url_foto")
     private String urlFoto;
 
-    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name = "usuario_id")
+    @OneToMany(
+            mappedBy = "usuario",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
     private List<Preferencia> preferencias = new ArrayList<>();
 
-    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name = "usuario_id")
+    @OneToMany(
+            mappedBy = "usuario",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
     private List<Tarjeta> tarjetas = new ArrayList<>();
 
     @Column(name = "ubicacion_id")
     private Long ubicacionID;
+
+    @Override
+    public void eraseCredentials() {
+        this.hashPassword = null;
+    }
+
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        return List.of();
+    }
+
+    @Override
+    public String getPassword() {
+        return this.hashPassword;
+    }
+
+    @Override
+    public String getUsername() {
+        return this.email;
+    }
 }

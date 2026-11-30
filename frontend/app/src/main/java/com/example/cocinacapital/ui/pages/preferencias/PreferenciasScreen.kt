@@ -190,11 +190,7 @@ fun PreferenciasScreen(
                                 )
                             }
 
-                            user.let { usuario ->
-                                usuario.preferencias.clear()
-                                usuario.preferencias.addAll(nuevasPreferencias)
-                            }
-                            actualizarUsuario(user)
+                            actualizarUsuario(user.copy(preferencias = nuevasPreferencias as MutableList<Preferencia>))
                             onLocationClick()
                         }
                     ) {

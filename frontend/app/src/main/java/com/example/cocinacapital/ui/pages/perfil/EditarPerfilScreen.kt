@@ -30,9 +30,9 @@ fun EditarPerfilScreen(
     onBackStack: () -> Unit,
     user: User
 ) {
-    var email by rememberSaveable(user.id) { mutableStateOf(user.email) }
-    var password by rememberSaveable(user.id) { mutableStateOf(user.password) }
-    var name by rememberSaveable(user.id) { mutableStateOf((user.name)) }
+    var email by rememberSaveable(user) { mutableStateOf(user.email) }
+    var password by rememberSaveable(user) { mutableStateOf(user.password) }
+    var name by rememberSaveable(user) { mutableStateOf((user.name)) }
     var errorMessage by rememberSaveable { mutableStateOf("") }
 
     val requisitosPassword =

@@ -37,21 +37,21 @@ class PreferenciaRepository {
             "¿Qué comida te gusta?",
             opcionesComida,
             true,
-            TipoPreferencia.OPCIONES_COMIDA
+            TipoPreferencia.CULINARIA
         ),
         Pregunta(
             2,
             "¿Cuánto te gustaría gastar por persona?",
             opcionesPrecio,
             false,
-            TipoPreferencia.OPCIONES_PRECIOS
+            TipoPreferencia.MONETARIA
         ),
         Pregunta(
             3,
             "¿Qué planes tienes hoy?",
             opcionesPlanes,
             false,
-            TipoPreferencia.OPCIONES_PLANES
+            TipoPreferencia.EXPERIENCIA
         )
     )
 

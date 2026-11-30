@@ -25,9 +25,9 @@ enum class ExperienciaCulinaria(
 }
 
 enum class TipoPreferencia {
-    OPCIONES_COMIDA,
-    OPCIONES_PRECIOS,
-    OPCIONES_PLANES
+    CULINARIA,
+    MONETARIA,
+    EXPERIENCIA
 }
 
 data class Pregunta(
