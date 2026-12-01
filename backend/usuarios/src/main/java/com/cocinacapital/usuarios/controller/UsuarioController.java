@@ -2,6 +2,7 @@ package com.cocinacapital.usuarios.controller;
 
 import com.cocinacapital.usuarios.dto.EmailDto;
 import com.cocinacapital.usuarios.dto.UsuarioDto;
+import com.cocinacapital.usuarios.entity.Usuario;
 import com.cocinacapital.usuarios.service.UsuarioService;
 import org.springframework.security.oauth2.jwt.Jwt;
 import jakarta.validation.Valid;
@@ -17,7 +18,7 @@ public class UsuarioController {
 
     private final UsuarioService usuarioService;
 
-    @GetMapping
+    @GetMapping("/find")
     public ResponseEntity<UsuarioDto> obtenerUsuarioPorEmail(@Valid @RequestBody EmailDto email) {
         UsuarioDto result = usuarioService.obtenerUsuarioByEmail(email.getEmail());
         return ResponseEntity.ok(result);
@@ -25,9 +26,9 @@ public class UsuarioController {
 
     @PutMapping("/update")
     public ResponseEntity<UsuarioDto> actualizarUsuario(
-            @AuthenticationPrincipal Jwt token,
+            @AuthenticationPrincipal Usuario usuario,
             @Valid @RequestBody UsuarioDto dto) {
-        Long id = Long.parseLong(token.getSubject());
+        Long id = usuario.getUsuarioID();
         UsuarioDto result = usuarioService.actualizarUsuario(id, dto);
         return ResponseEntity.ok(result);
     }

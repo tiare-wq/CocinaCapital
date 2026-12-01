@@ -1,29 +1,33 @@
 package com.example.cocinacapital.data.repository
 
-import com.example.cocinacapital.data.model.CategoriaRestaurante
-import com.example.cocinacapital.data.model.ExperienciaCulinaria
 import com.example.cocinacapital.data.model.Opcion
 import com.example.cocinacapital.data.model.Pregunta
+import com.example.cocinacapital.data.model.SubtipoPreferencia
 import com.example.cocinacapital.data.model.TipoPreferencia
-import com.example.cocinacapital.data.model.ValoresPrecio
 
 class PreferenciaRepository {
 
-    private val opcionesComida = CategoriaRestaurante.entries.map { categoria ->
+    private val opcionesComida = SubtipoPreferencia.entries
+        .filter { it.tipoPreferencia == TipoPreferencia.CULINARIA }
+        .map { culinaria ->
         Opcion(
-            categoria.titulo,
-            categoria.alt,
-            categoria.imagen
+            culinaria.descr,
+            culinaria.alt,
+            culinaria.imagen
         )
     }
-    private val opcionesPrecio = ValoresPrecio.entries.map { valores ->
-        Opcion(
-            valores.valor,
-            "",
-            null
-        )
+    private val opcionesPrecio = SubtipoPreferencia.entries
+        .filter { it.tipoPreferencia == TipoPreferencia.MONETARIA }
+        .map { valores ->
+            Opcion(
+                valores.descr,
+                "",
+                null
+            )
     }
-    private val opcionesPlanes = ExperienciaCulinaria.entries.map { experiencia ->
+    private val opcionesPlanes = SubtipoPreferencia.entries
+        .filter { it.tipoPreferencia == TipoPreferencia.EXPERIENCIA }
+        .map { experiencia ->
         Opcion(
             experiencia.descr,
             "",

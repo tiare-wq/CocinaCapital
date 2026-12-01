@@ -19,7 +19,7 @@ interface ServicioExternoApiUser {
     @POST("/api/v1/auth/register")
     suspend fun register(@Body request: UsuarioDto): AuthResponse
 
-    @PUT("/api/v1/auth/update")
+    @PUT("/api/v1/usuario/update")
     suspend fun actualizarUsuario(
         @Header("Authorization") token: String,
         @Body request: UsuarioDto): UsuarioDto

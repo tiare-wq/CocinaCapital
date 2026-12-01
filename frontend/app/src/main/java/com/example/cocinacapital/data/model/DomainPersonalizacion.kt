@@ -1,27 +1,146 @@
 package com.example.cocinacapital.data.model
 
-enum class ValoresPrecio(
-    val valor: String
-) {
-    MENOS_5("Menos de $5.000"),
-    BETWEEN_5_10("$5.000 - $10.000"),
-    BETWEEN_10_15("$10.000 - $15.000"),
-    BETWEEN_15_25("$15.000 - $25.000"),
-    MAS_25("Más de $25.000"),
-    INDEFINIDO("Sin límite definido")
-}
+import com.example.cocinacapital.R
 
-enum class ExperienciaCulinaria(
-    val descr: String
+enum class SubtipoPreferencia(
+    val tipoPreferencia: TipoPreferencia,
+    val descr: String,
+    val alt: String = "",
+    val imagen: Int?
 ) {
-    SALIDA_AMIGOS("Una salida con amigos"),
-    CITA("Una cita romántica"),
-    FAMILIAR("Una salida familiar"),
-    ALGO_RAPIDO("Comer algo rápido"),
-    CAFE_CONVERSAR("Tomar un café y conversar"),
-    OCASION_ESPECIAL("Celebrar una ocasión especial"),
-    DESCUBRIR("Descubrir un lugar nuevo"),
-    COMER_SOLO("Comer solo/sola tranquilamente")
+    // CULINARIA
+    CHILENA(
+        TipoPreferencia.CULINARIA,
+        "Comida Chilena",
+        "Comida Chilena",
+        R.drawable.comida_chilena
+    ),
+    ITALIANA(
+        TipoPreferencia.CULINARIA,
+        "Comida Italiana",
+        "Comida Italiana",
+        R.drawable.comida_italiana
+    ),
+    JAPONESA(
+        TipoPreferencia.CULINARIA,
+        "Comida Japonesa",
+        "Comida Japonesa",
+        R.drawable.comida_japonesa
+    ),
+    PERUANA(
+        TipoPreferencia.CULINARIA,
+        "Comida Peruana",
+        "Comida Peruana",
+        R.drawable.comida_peruana
+    ),
+    MEXICANA(
+        TipoPreferencia.CULINARIA,
+        "Comida Mexicana",
+        "Comida Mexicana",
+        R.drawable.comida_mexicana
+    ),
+    COMIDA_RAPIDA(
+        TipoPreferencia.CULINARIA,
+        "Comida Rápida",
+        "Comida Rápida",
+        R.drawable.comida_rapida
+    ),
+    CAFETERIA_PASTELERIA(
+        TipoPreferencia.CULINARIA,
+        "Cafetería y Pastelería",
+        "Cafetería y Pastelería",
+        R.drawable.cafeteria_pasteleria
+    ),
+    MARISCOS_PESCADOS(
+        TipoPreferencia.CULINARIA,
+        "Mariscos y Pescados",
+        "Mariscos y Pescados",
+        R.drawable.mariscos_pescados
+    ),
+    INTERNACIONAL(
+        TipoPreferencia.CULINARIA,
+        "Comida Internacional",
+        "Comida Internacional",
+        R.drawable.comida_internacional
+    ),
+    VEGETARIANA(
+        TipoPreferencia.CULINARIA,
+        "Comida Vegetariana",
+        "Comida Vegetariana",
+        R.drawable.comida_vegetariana
+    ),
+
+    // MONETARIA
+    MENOS_5(
+        TipoPreferencia.MONETARIA,
+        "Menos de $5.000",
+        "",
+        null),
+    BETWEEN_5_10(
+        TipoPreferencia.MONETARIA,
+        "$5.000 - $10.000",
+        "",
+        null),
+    BETWEEN_10_15(
+        TipoPreferencia.MONETARIA,
+        "$10.000 - $15.000",
+        "",
+        null),
+    BETWEEN_15_25(
+        TipoPreferencia.MONETARIA,
+        "$15.000 - $25.000",
+        "", null),
+    MAS_25(
+        TipoPreferencia.MONETARIA,
+        "Más de $25.000", "",
+        null),
+    INDEFINIDO(
+        TipoPreferencia.MONETARIA,
+        "Sin límite definido",
+        "",
+        null),
+
+    // EXPERIENCIA
+    SALIDA_AMIGOS(
+        TipoPreferencia.EXPERIENCIA,
+        "Una salida con amigos",
+        "",
+        null),
+    CITA(
+        TipoPreferencia.EXPERIENCIA,
+        "Una cita romántica",
+        "",
+        null),
+    FAMILIAR(
+        TipoPreferencia.EXPERIENCIA,
+        "Una salida familiar",
+        "",
+        null),
+    ALGO_RAPIDO(
+        TipoPreferencia.EXPERIENCIA,
+        "Comer algo rápido",
+        "",
+        null),
+    CAFE_CONVERSAR(
+        TipoPreferencia.EXPERIENCIA,
+        "Tomar un café y conversar",
+        "",
+        null),
+    OCASION_ESPECIAL(
+        TipoPreferencia.EXPERIENCIA,
+        "Celebrar una ocasión especial",
+        "",
+        null),
+    DESCUBRIR(
+        TipoPreferencia.EXPERIENCIA,
+        "Descubrir un lugar nuevo",
+        "",
+        null),
+    COMER_SOLO(
+        TipoPreferencia.EXPERIENCIA,
+        "Comer solo/sola tranquilamente",
+        "",
+        null)
 }
 
 enum class TipoPreferencia {

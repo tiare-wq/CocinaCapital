@@ -13,7 +13,7 @@ import java.util.List;
 @NoArgsConstructor
 public class UsuarioDto {
 
-    private Long id;
+    private Long usuarioID;
 
     @NotBlank(message = "El email es obligatorio y no puede estar vacío")
     @Email(message = "Debe ingresar un email con formato válido")
@@ -23,7 +23,6 @@ public class UsuarioDto {
     @Size(min = 2, max = 100, message = "El nombre debe tener entre 2 y 100 caracteres")
     private String nombre;
 
-    @NotBlank(message = "La contraseña es obligatoria")
     @Size(min = 8, max = 100, message = "La contraseña debe tener entre 8 y 100 caracteres")
     private String hashPassword;
 
@@ -34,7 +33,6 @@ public class UsuarioDto {
     @Size(max = 3, message = "No puede tener más de 3 tipos de preferencias")
     private List<PreferenciaDto> preferencias = new ArrayList<>();
 
-    @NotNull(message = "La lista de tarjetas no puede ser nula")
     private List<TarjetaDto> tarjetas = new ArrayList<>();
 
     @Positive(message = "El ID de ubicación debe ser un número positivo")

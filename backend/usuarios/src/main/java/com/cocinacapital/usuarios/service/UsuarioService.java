@@ -2,6 +2,8 @@
 package com.cocinacapital.usuarios.service;
 
 import com.cocinacapital.usuarios.dto.UsuarioDto;
+import com.cocinacapital.usuarios.entity.Preferencia;
+import com.cocinacapital.usuarios.entity.TipoPreferencia;
 import com.cocinacapital.usuarios.entity.Usuario;
 import com.cocinacapital.usuarios.exception.ResourceNotFoundException;
 import com.cocinacapital.usuarios.mapper.PreferenciaMapper;
@@ -19,7 +21,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
+import java.util.*;
 
 @Service
 @Slf4j
@@ -44,8 +46,14 @@ public class UsuarioService {
     public UsuarioDto crearUsuario(UsuarioDto usuarioDto) {
 
         if (usuarioRepository.existsByEmail(usuarioDto.getEmail())) {
-            throw new ResourceNotFoundException(
+            throw new IllegalArgumentException(
                 "El email ya se encuentra registrado"
+            );
+        }
+
+        if (usuarioDto.getHashPassword() == null || usuarioDto.getHashPassword().isBlank()) {
+            throw new IllegalArgumentException(
+                    "La contraseña es obligatoria"
             );
         }
 
@@ -93,7 +101,7 @@ public class UsuarioService {
 
         return usuarioRepository.findAll(pageable)
             .stream()
-            .map(user -> usuarioMapper.toDto(user))
+            .map(usuarioMapper::toDto)
             .toList();
     }
 
@@ -135,44 +143,98 @@ public class UsuarioService {
                 && usuarioRepository.existsByEmail(usuarioDto.getEmail())) {
 
             throw new IllegalArgumentException(
-                "El email ya se encuentra registrado"
+                    "El email ya se encuentra registrado"
             );
         }
 
         usuario.setEmail(usuarioDto.getEmail());
         usuario.setNombre(usuarioDto.getNombre());
-
-        // Actualizar contraseña solamente si fue proporcionada
-        if (usuarioDto.getHashPassword() != null
-                && !usuarioDto.getHashPassword().isBlank()) {
-
-            usuario.setHashPassword(
-                passwordEncoder.encode(usuarioDto.getHashPassword())
-            );
-        }
-
         usuario.setUrlFoto(usuarioDto.getUrlFoto());
         usuario.setUbicacionID(usuarioDto.getUbicacionID());
 
+        // Actualizar preferencias
+        actualizarPreferencias(usuario, usuarioDto);
+
+        // Guardar usuario
         Usuario usuarioActualizado = usuarioRepository.save(usuario);
-
-        usuarioActualizado.setPreferencias(usuarioDto.getPreferencias()
-                .stream()
-                .map(x -> preferenciaMapper.toEntity(x, usuarioActualizado))
-                .toList()
-        );
-        preferenciaRepository.saveAll(usuarioActualizado.getPreferencias());
-
-        usuarioActualizado.setTarjetas(usuarioDto.getTarjetas()
-                .stream()
-                .map(x -> tarjetaMapper.toEntity(x, usuarioActualizado))
-                .toList()
-        );
-        tarjetaRepository.saveAll(usuarioActualizado.getTarjetas());
 
         log.info("Usuario actualizado: {}", usuarioActualizado.getEmail());
 
         return usuarioMapper.toDto(usuarioActualizado);
+    }
+
+    private void actualizarPreferencias(
+            Usuario usuario,
+            UsuarioDto usuarioDto) {
+
+        // Preferencias actualmente guardadas
+        List<Preferencia> existentes =
+                new ArrayList<>(usuario.getPreferencias());
+
+        // Indexar las preferencias existentes por tipo
+        Map<TipoPreferencia, Preferencia> mapaExistentes =
+                new HashMap<>();
+
+        for (Preferencia preferencia : existentes) {
+            mapaExistentes.put(
+                    preferencia.getTipoPreferencia(),
+                    preferencia
+            );
+        }
+
+        // Listas para los cambios
+        List<Preferencia> actualizadas = new ArrayList<>();
+        List<Preferencia> nuevas = new ArrayList<>();
+
+        // Tipos que vienen en la petición
+        Set<TipoPreferencia> tiposRecibidos = new HashSet<>();
+
+        for (var dto : usuarioDto.getPreferencias()) {
+
+            // Convertir DTO a entidad
+            Preferencia preferenciaNueva =
+                    preferenciaMapper.toEntity(dto, usuario);
+
+            TipoPreferencia tipo =
+                    preferenciaNueva.getTipoPreferencia();
+
+            tiposRecibidos.add(tipo);
+
+            // Buscar si ya existe una preferencia de ese tipo
+            Preferencia existente = mapaExistentes.get(tipo);
+
+            if (existente != null) {
+
+                // Actualizar solamente sus subtipos.
+                // Se conserva el ID original.
+                existente.setSubtipoPreferencias(
+                        preferenciaNueva.getSubtipoPreferencias()
+                );
+
+                actualizadas.add(existente);
+
+            } else {
+
+                // Es una preferencia nueva
+                nuevas.add(preferenciaNueva);
+                actualizadas.add(preferenciaNueva);
+            }
+        }
+
+        // Identificar preferencias que ya no vienen en el DTO
+        List<Preferencia> eliminadas = existentes.stream()
+                .filter(p -> !tiposRecibidos.contains(p.getTipoPreferencia()))
+                .toList();
+
+        // Eliminar preferencias que fueron quitadas
+        preferenciaRepository.deleteAll(eliminadas);
+
+        // Insertar solamente las preferencias nuevas
+        preferenciaRepository.saveAll(nuevas);
+
+        // Actualizar colección del usuario
+        usuario.getPreferencias().clear();
+        usuario.getPreferencias().addAll(actualizadas);
     }
 
     // ==================================
@@ -212,7 +274,7 @@ public class UsuarioService {
             );
         }
 
-        log.info("Inicio de sesión exitoso: {}", usuario.getEmail());
+        log.info("Inicio de sesión exitoso: {}", usuario.getEmail(), usuario.getUsuarioID());
 
         return usuarioMapper.toDto(usuario);
     }

@@ -2,6 +2,7 @@ package com.cocinacapital.usuarios.controller;
 
 import com.cocinacapital.usuarios.dto.TarjetaDto;
 import com.cocinacapital.usuarios.dto.UsuarioDto;
+import com.cocinacapital.usuarios.entity.Usuario;
 import org.springframework.security.oauth2.jwt.Jwt;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -21,18 +22,18 @@ public class TarjetaController {
 
     @PostMapping
     public ResponseEntity<UsuarioDto> agregarTarjeta(
-            @AuthenticationPrincipal Jwt token,
+            @AuthenticationPrincipal Usuario usuario,
             @Valid @RequestBody TarjetaDto request) {
-        Long id = Long.parseLong(token.getSubject());
+        Long id = usuario.getUsuarioID();
         UsuarioDto result = tarjetaService.agregarTarjeta(request, id);
         return ResponseEntity.status(HttpStatus.CREATED).body(result);
     }
 
     @DeleteMapping("/{nroTarjeta}")
     public ResponseEntity<UsuarioDto> eliminarTarjeta(
-            @AuthenticationPrincipal Jwt token,
+            @AuthenticationPrincipal Usuario usuario,
             @PathVariable String nroTarjeta) {
-        Long id = Long.parseLong(token.getSubject());
+        Long id = usuario.getUsuarioID();
         UsuarioDto result = tarjetaService.eliminarTarjeta(nroTarjeta, id);
         return ResponseEntity.ok(result);
     }

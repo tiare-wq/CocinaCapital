@@ -15,9 +15,11 @@ import org.mapstruct.Mapping;
 )
 public interface UsuarioMapper {
 
+    @Mapping(target = "hashPassword", ignore = true)
     UsuarioDto toDto(Usuario entity);
 
     @Mapping(target="preferencias", ignore = true)
     @Mapping(target="tarjetas", ignore = true)
+    @Mapping(target = "hashPassword", ignore = true)
     Usuario toEntity(UsuarioDto dto);
 }

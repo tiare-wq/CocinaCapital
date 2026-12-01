@@ -126,7 +126,7 @@ class UserViewModel: ViewModel() {
                 )
             }
             try {
-                val updateUser = authRepository.actualizarUsuario(userUiState.value.token, toDto(user))
+                val updateUser = authRepository.actualizarUsuario(userUiState.value.token, toUpdateDto(user))
                 val entity = toEntity(updateUser)
                 _uiState.update {
                     it.copy(
@@ -232,11 +232,23 @@ class UserViewModel: ViewModel() {
             nombre = entity.name,
             hashPassword = entity.password,
             urlFoto = entity.foto?:"",
-            preferencias = entity.preferencias.toMutableList()?:mutableListOf(),
+            preferenciasInicial = entity.preferencias.toMutableList()?:mutableListOf(),
             tarjetas = entity.tarjetas.toMutableList()?:mutableListOf(),
             ubicacionID = entity.ubicacionID?:0
         )
     }
+
+    private fun toUpdateDto(entity: User): UsuarioDto {
+        return UsuarioDto(
+            email = entity.email,
+            nombre = entity.name,
+            hashPassword = entity.password,
+            urlFoto = entity.foto?:"",
+            preferenciasInicial = entity.preferencias.toMutableList()?:mutableListOf(),
+            ubicacionID = entity.ubicacionID?:0
+        )
+    }
+
     private fun toEntity(usuario: UsuarioDto): User {
         return User(
             email = usuario.email,

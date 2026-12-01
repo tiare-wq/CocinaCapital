@@ -17,6 +17,7 @@ import java.time.LocalDate;
 public class Tarjeta {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(name = "nro_tarjeta", nullable = false, unique = true)

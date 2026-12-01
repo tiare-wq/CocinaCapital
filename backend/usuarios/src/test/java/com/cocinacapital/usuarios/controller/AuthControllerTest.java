@@ -27,7 +27,7 @@ class AuthControllerTest {
     void login_debeResponder200ConUsuarioYToken() {
         UsuarioLogin request = new UsuarioLogin("ana@outlook.com", "password123");
         UsuarioDto usuario = new UsuarioDto();
-        usuario.setId(1L);
+        usuario.setUsuarioID(1L);
         usuario.setEmail("ana@outlook.com");
 
         Mockito.when(usuarioService.login("ana@outlook.com", "password123")).thenReturn(usuario);
@@ -47,7 +47,7 @@ class AuthControllerTest {
         UsuarioDto request = new UsuarioDto();
         request.setEmail("ana@outlook.com");
         UsuarioDto creado = new UsuarioDto();
-        creado.setId(1L);
+        creado.setUsuarioID(1L);
         creado.setEmail("ana@outlook.com");
 
         Mockito.when(usuarioService.crearUsuario(request)).thenReturn(creado);

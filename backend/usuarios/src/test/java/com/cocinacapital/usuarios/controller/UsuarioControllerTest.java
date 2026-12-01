@@ -2,6 +2,7 @@ package com.cocinacapital.usuarios.controller;
 
 import com.cocinacapital.usuarios.dto.EmailDto;
 import com.cocinacapital.usuarios.dto.UsuarioDto;
+import com.cocinacapital.usuarios.entity.Usuario;
 import com.cocinacapital.usuarios.service.UsuarioService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -12,7 +13,6 @@ import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.oauth2.jwt.Jwt;
 
 @ExtendWith(MockitoExtension.class)
 class UsuarioControllerTest {
@@ -36,22 +36,31 @@ class UsuarioControllerTest {
     }
 
     @Test
-    void actualizarUsuario_debeUsarSubjectDelJwtComoId() {
-        Jwt jwt = Jwt.withTokenValue("token")
-                .header("alg", "none")
-                .subject("15")
-                .build();
-        UsuarioDto request = new UsuarioDto();
-        UsuarioDto esperado = new UsuarioDto();
-        esperado.setId(15L);
+    void actualizarUsuario_debeUsarIdDelPrincipalAutenticado() {
 
-        Mockito.when(usuarioService.actualizarUsuario(15L, request)).thenReturn(esperado);
+        Usuario principal = new Usuario();
+        principal.setUsuarioID(15L);
+
+        UsuarioDto request = new UsuarioDto();
+
+        UsuarioDto esperado = new UsuarioDto();
+        esperado.setUsuarioID(15L);
+
+        Mockito.when(
+                usuarioService.actualizarUsuario(15L, request)
+        ).thenReturn(esperado);
 
         ResponseEntity<UsuarioDto> response =
-                usuarioController.actualizarUsuario(jwt, request);
+                usuarioController.actualizarUsuario(principal, request);
 
-        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
+        Assertions.assertEquals(
+                HttpStatus.OK,
+                response.getStatusCode()
+        );
+
         Assertions.assertSame(esperado, response.getBody());
-        Mockito.verify(usuarioService).actualizarUsuario(15L, request);
+
+        Mockito.verify(usuarioService)
+                .actualizarUsuario(15L, request);
     }
 }

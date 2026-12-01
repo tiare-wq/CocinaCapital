@@ -28,7 +28,7 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@RequestBody UsuarioLogin request) {
         UsuarioDto usuario = usuarioService.login(request.getEmail(), request.getPassword());
-        String token = jwtService.generarToken(usuario.getId());
+        String token = jwtService.generarToken(usuario.getUsuarioID());
         AuthResponse result = new AuthResponse(usuario, token);
 
         return ResponseEntity.ok(result);
@@ -37,7 +37,7 @@ public class AuthController {
     @PostMapping("/register")
     public ResponseEntity<AuthResponse> register(@RequestBody UsuarioDto request) {
         UsuarioDto usuario = usuarioService.crearUsuario(request);
-        String token = jwtService.generarToken(usuario.getId());
+        String token = jwtService.generarToken(usuario.getUsuarioID());
         AuthResponse result = new AuthResponse(usuario, token);
         return ResponseEntity.status(HttpStatus.CREATED).body(result);
     }

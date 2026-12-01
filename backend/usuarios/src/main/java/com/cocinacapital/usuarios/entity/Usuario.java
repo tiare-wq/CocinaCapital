@@ -23,6 +23,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 public class Usuario implements UserDetails, CredentialsContainer {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "usuario_id")
     private Long usuarioID;
 

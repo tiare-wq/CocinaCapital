@@ -1,8 +1,10 @@
 package com.cocinacapital.usuarios.service;
 
 import com.cocinacapital.usuarios.dto.UsuarioDto;
+import com.cocinacapital.usuarios.entity.Preferencia;
 import com.cocinacapital.usuarios.entity.Usuario;
 import com.cocinacapital.usuarios.exception.ResourceNotFoundException;
+import com.cocinacapital.usuarios.mapper.PreferenciaMapper;
 import com.cocinacapital.usuarios.mapper.UsuarioMapper;
 import com.cocinacapital.usuarios.repository.PreferenciaRepository;
 import com.cocinacapital.usuarios.repository.TarjetaRepository;
@@ -16,6 +18,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -27,6 +30,8 @@ import static org.mockito.Mockito.*;
 class UsuarioServiceTest {
 
     @Mock UsuarioMapper usuarioMapper;
+    @Mock
+    PreferenciaMapper preferenciaMapper;
     @Mock UsuarioRepository usuarioRepository;
     @Mock PreferenciaRepository preferenciaRepository;
     @Mock TarjetaRepository tarjetaRepository;
@@ -46,7 +51,7 @@ class UsuarioServiceTest {
 
     private UsuarioDto dtoBase() {
         UsuarioDto dto = new UsuarioDto();
-        dto.setId(1L);
+        dto.setUsuarioID(1L);
         dto.setEmail("ana@outlook.com");
         dto.setNombre("Ana");
         dto.setHashPassword("password123");
@@ -142,38 +147,127 @@ class UsuarioServiceTest {
 
     @Test
     void actualizarUsuario_debeActualizarDatosYConservarPasswordSiNoSeEnvia() {
+
         Usuario existente = usuarioBase();
         UsuarioDto request = dtoBase();
+
         request.setNombre("Ana María");
         request.setHashPassword(null);
 
-        when(usuarioRepository.findById(1L)).thenReturn(Optional.of(existente));
-        when(usuarioRepository.save(existente)).thenReturn(existente);
-        when(usuarioMapper.toDto(existente)).thenReturn(request);
+        Preferencia preferenciaExistente =
+                existente.getPreferencias().get(0);
 
-        UsuarioDto resultado = usuarioService.actualizarUsuario(1L, request);
+        var preferenciaDto = request.getPreferencias().get(0);
+
+        Preferencia preferenciaMapeada = new Preferencia();
+        preferenciaMapeada.setTipoPreferencia(
+                preferenciaExistente.getTipoPreferencia()
+        );
+        preferenciaMapeada.setSubtipoPreferencias(
+                preferenciaDto.getListaPreferencias()
+        );
+        preferenciaMapeada.setUsuario(existente);
+
+        Long idPreferencia = preferenciaExistente.getId();
+
+        when(usuarioRepository.findById(1L))
+                .thenReturn(Optional.of(existente));
+
+        when(usuarioRepository.save(existente))
+                .thenReturn(existente);
+
+        when(preferenciaMapper.toEntity(preferenciaDto, existente))
+                .thenReturn(preferenciaMapeada);
+
+        when(usuarioMapper.toDto(existente))
+                .thenReturn(request);
+
+        UsuarioDto resultado =
+                usuarioService.actualizarUsuario(1L, request);
 
         assertSame(request, resultado);
         assertEquals("Ana María", existente.getNombre());
         assertEquals("hash", existente.getHashPassword());
+
+        // Conserva el ID de la preferencia existente
+        assertEquals(idPreferencia, preferenciaExistente.getId());
+
+        // No inserta preferencias nuevas
+        verify(preferenciaRepository, never()).saveAll(anyList());
+
+        // No elimina preferencias existentes
+        verify(preferenciaRepository).deleteAll(
+                argThat(iterable -> !iterable.iterator().hasNext())
+        );
+
+        // No vuelve a codificar la contraseña
         verify(passwordEncoder, never()).encode(anyString());
-        verify(preferenciaRepository).saveAll(anyList());
+
         verify(tarjetaRepository).saveAll(anyList());
     }
 
     @Test
-    void actualizarUsuario_debeRechazarEmailUsadoPorOtroUsuario() {
+    void actualizarUsuario_debeEliminarPreferenciasQueYaNoExisten() {
+
         Usuario existente = usuarioBase();
         UsuarioDto request = dtoBase();
+
+        Preferencia preferenciaExistente =
+                existente.getPreferencias().get(0);
+
+        request.setPreferencias(new ArrayList<>());
+
+        when(usuarioRepository.findById(1L))
+                .thenReturn(Optional.of(existente));
+
+        when(usuarioRepository.save(existente))
+                .thenReturn(existente);
+
+        when(usuarioMapper.toDto(existente))
+                .thenReturn(request);
+
+        UsuarioDto resultado =
+                usuarioService.actualizarUsuario(1L, request);
+
+        assertNotNull(resultado);
+
+        assertTrue(existente.getPreferencias().isEmpty());
+
+        verify(preferenciaRepository).deleteAll(
+                argThat(iterable -> {
+                    var iterator = iterable.iterator();
+
+                    return iterator.hasNext()
+                            && iterator.next().getId().equals(preferenciaExistente.getId())
+                            && !iterator.hasNext();
+                })
+        );
+
+        verify(preferenciaRepository, never()).saveAll(anyList());
+    }
+
+    @Test
+    void actualizarUsuario_debeRechazarEmailUsadoPorOtroUsuario() {
+
+        Usuario existente = usuarioBase();
+        UsuarioDto request = dtoBase();
+
         request.setEmail("otro@outlook.com");
 
-        when(usuarioRepository.findById(1L)).thenReturn(Optional.of(existente));
-        when(usuarioRepository.existsByEmail("otro@outlook.com")).thenReturn(true);
+        when(usuarioRepository.findById(1L))
+                .thenReturn(Optional.of(existente));
 
-        assertThrows(IllegalArgumentException.class,
-                () -> usuarioService.actualizarUsuario(1L, request));
+        when(usuarioRepository.existsByEmail("otro@outlook.com"))
+                .thenReturn(true);
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> usuarioService.actualizarUsuario(1L, request)
+        );
 
         verify(usuarioRepository, never()).save(any());
+        verify(preferenciaRepository, never()).saveAll(anyList());
+        verify(preferenciaRepository, never()).deleteAll(anyList());
     }
 
     @Test

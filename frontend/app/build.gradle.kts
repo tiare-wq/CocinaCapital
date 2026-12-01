@@ -72,6 +72,7 @@ dependencies {
 
     // Material Icons
     implementation(libs.androidx.compose.material)
+    implementation(libs.androidx.material3)
 
     // Navigation
     implementation(libs.androidx.navigation.compose)
