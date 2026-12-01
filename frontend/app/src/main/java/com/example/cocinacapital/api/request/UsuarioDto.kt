@@ -7,7 +7,7 @@ import com.example.cocinacapital.data.model.Tarjeta
 data class UsuarioDto(
     val email: String,
     val nombre: String,
-    val hashPassword: String,
+    val hashPassword: String? = null,
     val urlFoto: String? = null,
     val preferenciasInicial: List<Preferencia> = emptyList(),
     val tarjetas: List<Tarjeta> = emptyList(),
@@ -37,7 +37,7 @@ data class UsuarioDto(
             "El nombre debe tener entre 2 y 100 caracteres"
         }
 
-        require(hashPassword.isBlank() || hashPassword.length in 8..100) {
+        require(hashPassword == null || hashPassword.length in 8..100) {
             "La contraseña debe tener entre 8 y 100 caracteres"
         }
 

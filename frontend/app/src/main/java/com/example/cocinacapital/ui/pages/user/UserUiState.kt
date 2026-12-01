@@ -242,7 +242,6 @@ class UserViewModel: ViewModel() {
         return UsuarioDto(
             email = entity.email,
             nombre = entity.name,
-            hashPassword = entity.password,
             urlFoto = entity.foto?:"",
             preferenciasInicial = entity.preferencias.toMutableList()?:mutableListOf(),
             ubicacionID = entity.ubicacionID?:0

@@ -31,7 +31,7 @@ fun EditarPerfilScreen(
     user: User
 ) {
     var email by rememberSaveable(user) { mutableStateOf(user.email) }
-    var password by rememberSaveable(user) { mutableStateOf(user.password) }
+    //var password by rememberSaveable(user) { mutableStateOf(user.password) }
     var name by rememberSaveable(user) { mutableStateOf((user.name)) }
     var errorMessage by rememberSaveable { mutableStateOf("") }
 
@@ -40,7 +40,7 @@ fun EditarPerfilScreen(
                 "un número y uno de estos símbolos: . ¡ ! ¿ ?"
 
     val correoValido = validarMail(email)
-    val passwordValida = validarPassword(password)
+    //val passwordValida = validarPassword(password)
 
     CocinaLayout (
         title = "Editar perfil",
@@ -83,7 +83,7 @@ fun EditarPerfilScreen(
 
         Spacer(Modifier.height(20.dp))
 
-        AuthField(
+        /*AuthField(
             label = "Contraseña",
             value = password,
             onValueChange = {
@@ -100,7 +100,7 @@ fun EditarPerfilScreen(
             } else {
                 requisitosPassword
             }
-        )
+        )*/
 
         if (errorMessage.isNotEmpty()) {
             Spacer(Modifier.height(10.dp))
@@ -118,10 +118,10 @@ fun EditarPerfilScreen(
         AuthPrimaryButton(
             text = "Guardar",
             enabled = name.isNotBlank() &&
-                        validarMail(email) &&
-                        validarPassword(password),
+                        validarMail(email),
+                        //validarPassword(password),
             onClick = {
-                val usuario = user.copy(email = email, password = password, name = name)
+                val usuario = user.copy(email = email, name = name)
                 onUpdateClick(usuario)
                 onBackStack()
             }

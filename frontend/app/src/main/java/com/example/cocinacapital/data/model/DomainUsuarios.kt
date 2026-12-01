@@ -5,7 +5,7 @@ import com.google.gson.annotations.SerializedName
 data class User(
     var email: String,
     var name: String,
-    var password: String,
+    var password: String? = null,
     var foto: String? = "",
     val preferencias: MutableList<Preferencia> = mutableListOf(),
     val tarjetas: MutableList<Tarjeta> = mutableListOf(),
