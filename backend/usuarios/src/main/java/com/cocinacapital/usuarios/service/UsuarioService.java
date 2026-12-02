@@ -43,7 +43,7 @@ public class UsuarioService {
     // ==================================
 
     // REGISTRAR USUARIO
-    public UsuarioDto crearUsuario(UsuarioDto usuarioDto) {git
+    public UsuarioDto crearUsuario(UsuarioDto usuarioDto) {
 
         if (usuarioRepository.existsByEmail(usuarioDto.getEmail())) {
             throw new IllegalArgumentException(
