@@ -1,4 +1,3 @@
-
 package com.example.cocinacapital.api.client
 
 import com.example.cocinacapital.api.ServicioExternoApiUser
@@ -9,7 +8,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 
 object UsuarioClient {
 
-    private const val BASE_URL = "http://10.0.2.2:8081/"
+    private const val BASE_URL = "https://98.84.176.190/"
 
     private val gson = GsonBuilder()
         .registerTypeAdapter(
