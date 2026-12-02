@@ -1,5 +1,6 @@
 package com.example.cocinacapital.ui.pages.preferencias
 
+import android.util.Log
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -40,7 +41,7 @@ import com.example.cocinacapital.data.model.User
 @Composable
 fun PreferenciasScreen(
     user: User,
-    actualizarUsuario: (User) -> Unit,
+    actualizarUsuario: (User, () -> Unit) -> Unit,
     preguntas: List<Pregunta>,
     onLocationClick: () -> Unit
 ) {
@@ -51,7 +52,7 @@ fun PreferenciasScreen(
                 .firstOrNull {
                     it.tipoPreferencia == pregunta.tipoPreferencia
                 }
-                ?.listaPreferencia
+                ?.listaPreferencias
                 .orEmpty()
 
             mutableStateListOf<Boolean>().apply {
@@ -193,17 +194,21 @@ fun PreferenciasScreen(
                                     .filterIndexed { opcionIndex, _ ->
                                         respuestas[index][opcionIndex]
                                     }
-                                    .map { it.answer }
+                                    .map { it.enumName }
                                     .toMutableList()
 
                                 Preferencia(
                                     tipoPreferencia = pregunta.tipoPreferencia,
-                                    listaPreferencia = opcionesSeleccionadas
+                                    listaPreferencias = opcionesSeleccionadas
                                 )
                             }
 
-                            actualizarUsuario(user.copy(preferencias = nuevasPreferencias.toMutableList()))
-                            onLocationClick()
+                            val usuarioActualizado = user.copy(
+                                preferencias = nuevasPreferencias.toMutableList()
+                            )
+                            actualizarUsuario(usuarioActualizado) {
+                                onLocationClick()
+                            }
                         }
                     ) {
                         Text("Guardar y continuar")

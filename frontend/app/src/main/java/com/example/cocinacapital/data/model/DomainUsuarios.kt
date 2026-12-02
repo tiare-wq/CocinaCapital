@@ -9,7 +9,7 @@ data class User(
     var foto: String? = "",
     val preferencias: MutableList<Preferencia> = mutableListOf(),
     val tarjetas: MutableList<Tarjeta> = mutableListOf(),
-    var ubicacionID: Long? = 0,
+    var ubicacionID: Long? = null,
 
     @SerializedName("usuarioID")
     val usuarioID: Long? = null
@@ -17,6 +17,5 @@ data class User(
 
 data class Preferencia(
     val tipoPreferencia: TipoPreferencia,
-    @SerializedName("listaPreferencias")
-    val listaPreferencia: List<String>
+    val listaPreferencias: List<String>
 )

@@ -10,30 +10,33 @@ class PreferenciaRepository {
     private val opcionesComida = SubtipoPreferencia.entries
         .filter { it.tipoPreferencia == TipoPreferencia.CULINARIA }
         .map { culinaria ->
-        Opcion(
-            culinaria.descr,
-            culinaria.alt,
-            culinaria.imagen
-        )
-    }
+            Opcion(
+                culinaria.descr,
+                culinaria.name,
+                culinaria.alt,
+                culinaria.imagen
+            )
+        }
     private val opcionesPrecio = SubtipoPreferencia.entries
         .filter { it.tipoPreferencia == TipoPreferencia.MONETARIA }
         .map { valores ->
             Opcion(
                 valores.descr,
+                valores.name,
                 "",
                 null
             )
-    }
+        }
     private val opcionesPlanes = SubtipoPreferencia.entries
         .filter { it.tipoPreferencia == TipoPreferencia.EXPERIENCIA }
         .map { experiencia ->
-        Opcion(
-            experiencia.descr,
-            "",
-            null
-        )
-    }
+            Opcion(
+                experiencia.descr,
+                experiencia.name,
+                "",
+                null
+            )
+        }
 
     private val preguntas = listOf(
         Pregunta(

@@ -35,6 +35,7 @@ class AuthRepository {
                     "El correo o la contraseña no son correctos"
                 )
             } catch (ex: Exception) {
+                Log.d("eror", "${e.message}")
                 "El correo o la contraseña no son correctos. (${e.code()})"
             }
 

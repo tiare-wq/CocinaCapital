@@ -18,13 +18,13 @@ data class UsuarioDto(
     val usuarioID: Long? = null
 ) {
     val preferencias: List<Preferencia> =
-        preferenciasInicial.map { referencia ->
+        preferenciasInicial.map { preferencia ->
 
-            referencia.copy(
-                listaPreferencia = referencia.listaPreferencia.mapNotNull { nombreEnum ->
+            preferencia.copy(
+                listaPreferencias = preferencia.listaPreferencias.mapNotNull { nombreEnum ->
                     SubtipoPreferencia.entries
                         .firstOrNull { it.name == nombreEnum }
-                        ?.descr
+                        ?.name
                 }
             )
         }
