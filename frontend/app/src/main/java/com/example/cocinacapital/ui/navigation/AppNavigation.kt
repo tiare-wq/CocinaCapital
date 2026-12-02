@@ -1,4 +1,3 @@
-
 package com.example.cocinacapital.ui.navigation
 
 import androidx.compose.foundation.background
@@ -39,7 +38,6 @@ import com.example.cocinacapital.ui.pages.tarjeta.TarjetaViewModel
 import com.example.cocinacapital.ui.theme.AppColors
 import com.example.cocinacapital.ui.pages.tickets.MisTicketsScreen
 import com.example.cocinacapital.ui.pages.tickets.TicketViewModel
-import com.example.cocinacapital.ui.pages.tickets.TicketViewModelFactory
 import com.example.cocinacapital.ui.pages.tickets.ValidarTicketScreen
 import com.example.cocinacapital.ui.pages.ubicacion.LocationScreen
 import com.example.cocinacapital.ui.pages.ubicacion.UbicacionViewModel
@@ -76,9 +74,10 @@ fun AppNavigation() {
     val ubicacion = ubicacionViewModel.ubicacion.collectAsStateWithLifecycle()
 
     // Tickets
-    val ticketViewModel: TicketViewModel = viewModel(
-        factory = TicketViewModelFactory(user)
-    )
+    val ticketViewModel: TicketViewModel = viewModel()
+    LaunchedEffect(user?.usuarioID, token) {
+        ticketViewModel.sincronizarSesion(user?.usuarioID, token)
+    }
     val ticketUiState by ticketViewModel.ticketUiState.collectAsStateWithLifecycle()
 
     // Tarjetas
@@ -304,13 +303,21 @@ fun AppNavigation() {
 
             // TICKETS
             composable(AppRoutes.Profile.TICKET) {
-                MisTicketsScreen(
-                    tickets = ticketUiState.tickets,
-                    usuarioId = 1,
-                    onVolver = {
-                        navController.popBackStack()
-                    }
-                )
+                val usuarioId = user?.usuarioID
+                if (usuarioId != null && usuarioId > 0) {
+                    LaunchedEffect(usuarioId) { ticketViewModel.cargarTickets() }
+                    MisTicketsScreen(
+                        tickets = ticketUiState.tickets.filter { it.usuarioId == usuarioId },
+                        isLoading = ticketUiState.isLoading,
+                        error = ticketUiState.error,
+                        onReintentar = ticketViewModel::cargarTickets,
+                        onVolver = {
+                            navController.popBackStack()
+                        }
+                    )
+                } else {
+                    Text("Inicia sesión para consultar tus tickets")
+                }
             }
 
             // EDITAR PERFIL
@@ -358,6 +365,7 @@ fun AppNavigation() {
                         ubicacion = ubicacion.value,
                         estado = estado,
                         onCanjearPromocion = ticketViewModel::canjearPromocion,
+                        ticketUiState = ticketUiState,
                         onTicketClick = {
                             navController.navigate(AppRoutes.Profile.TICKET)
                         },

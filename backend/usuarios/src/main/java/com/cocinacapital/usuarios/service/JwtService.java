@@ -1,8 +1,7 @@
 package com.cocinacapital.usuarios.service;
 
 import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.List;
 import java.util.function.Function;
 
 import javax.crypto.SecretKey;
@@ -24,22 +23,28 @@ public class JwtService {
     @Value("${JWT_SECRET}")
     private String secretKey;
 
+    @Value("${JWT_ISSUER}")
+    private String issuer;
+
     public String generarToken(Long id) {
-        Map<String, Object> claims = new HashMap<>();
+
         long ahora = System.currentTimeMillis();
-        long expiracion = ahora + (1000L * 60 * 60 * 24 * 60); // 60 días
+        long expiracion = ahora + (1000L * 60 * 60 * 24 * 60);
 
         return Jwts.builder()
-                .claims(claims)
                 .subject(String.valueOf(id))
+                .issuer(issuer)
+                .claim("roles", List.of("USER"))
                 .issuedAt(new Date(ahora))
                 .expiration(new Date(expiracion))
-                .signWith(getKey())
+                .signWith(getKey(), Jwts.SIG.HS256)
                 .compact();
     }
 
     private SecretKey getKey() {
+
         byte[] keyBytes = Decoders.BASE64.decode(secretKey);
+
         return Keys.hmacShaKeyFor(keyBytes);
     }
 
@@ -47,25 +52,34 @@ public class JwtService {
         return extractClaim(token, Claims::getSubject);
     }
 
-    private <T> T extractClaim(String token, Function<Claims, T> claimResolver) {
+    private <T> T extractClaim(
+            String token,
+            Function<Claims, T> claimResolver) {
+
         Claims claims = extractAllClaims(token);
+
         return claimResolver.apply(claims);
     }
 
     private Claims extractAllClaims(String token) {
+
         return Jwts.parser()
                 .verifyWith(getKey())
+                .requireIssuer(issuer)
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
     }
 
-    public boolean validateToken(String token, UserDetails userDetails) {
-        // extractId también verifica firma y vencimiento al analizar el JWT.
+    public boolean validateToken(
+            String token,
+            UserDetails userDetails) {
+
         if (!(userDetails instanceof Usuario usuario)) {
             return false;
         }
 
-        return String.valueOf(usuario.getUsuarioID()).equals(extractId(token));
+        return String.valueOf(usuario.getUsuarioID())
+                .equals(extractId(token));
     }
 }

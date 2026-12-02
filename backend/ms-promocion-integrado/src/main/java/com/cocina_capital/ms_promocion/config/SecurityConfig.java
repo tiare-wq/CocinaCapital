@@ -1,7 +1,8 @@
 package com.cocina_capital.ms_promocion.config;
 
-import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 import javax.crypto.spec.SecretKeySpec;
+import jakarta.servlet.DispatcherType;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -25,11 +26,11 @@ public class SecurityConfig {
             @Value("${JWT_SECRET}") String secret,
             @Value("${JWT_ISSUER}") String issuer) {
 
-        byte[] key = secret.getBytes(StandardCharsets.UTF_8);
+        byte[] key = Base64.getDecoder().decode(secret);
 
         if (key.length < 32) {
             throw new IllegalStateException(
-                "JWT_SECRET debe tener al menos 32 bytes"
+                "JWT_SECRET debe contener al menos 32 bytes decodificados"
             );
         }
 
@@ -66,10 +67,31 @@ public class SecurityConfig {
                     SessionCreationPolicy.STATELESS
                 ))
                 .authorizeHttpRequests(a -> a
+
+                    .dispatcherTypeMatchers(
+                        DispatcherType.ERROR
+                    ).permitAll()
+
                     .requestMatchers(
                         HttpMethod.GET,
                         "/api/promociones/**"
                     ).permitAll()
+
+                    .requestMatchers(
+                        HttpMethod.POST,
+                        "/api/tickets/canjear"
+                    ).authenticated()
+
+                    .requestMatchers(
+                        HttpMethod.GET,
+                        "/api/tickets/mis-tickets"
+                    ).authenticated()
+
+                    .requestMatchers(
+                        HttpMethod.POST,
+                        "/api/tickets/validar"
+                    ).hasAnyRole("ADMIN", "PERSONAL")
+
                     .anyRequest().hasRole("ADMIN")
                 )
                 .oauth2ResourceServer(oauth -> oauth

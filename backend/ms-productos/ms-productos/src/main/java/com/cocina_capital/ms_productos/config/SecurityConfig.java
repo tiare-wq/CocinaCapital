@@ -1,6 +1,6 @@
 package com.cocina_capital.ms_productos.config;
 
-import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 import javax.crypto.spec.SecretKeySpec;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -25,11 +25,11 @@ public class SecurityConfig {
             @Value("${JWT_SECRET}") String secret,
             @Value("${JWT_ISSUER}") String issuer) {
 
-        byte[] key = secret.getBytes(StandardCharsets.UTF_8);
+        byte[] key = Base64.getDecoder().decode(secret);
 
         if (key.length < 32) {
             throw new IllegalStateException(
-                "JWT_SECRET debe tener al menos 32 bytes"
+                "JWT_SECRET debe contener al menos 32 bytes decodificados"
             );
         }
 

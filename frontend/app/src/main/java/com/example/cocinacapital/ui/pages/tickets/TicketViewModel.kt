@@ -1,64 +1,64 @@
 package com.example.cocinacapital.ui.pages.tickets
-
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.viewmodel.CreationExtras
+import androidx.lifecycle.viewModelScope
 import com.example.cocinacapital.data.AppContainer
 import com.example.cocinacapital.data.model.Promocion
-import com.example.cocinacapital.data.model.User
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import com.example.cocinacapital.network.TicketDto
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.*
+import retrofit2.HttpException
 
-data class TicketUiState(
-    val tickets: List<Promocion> = emptyList(),
-    val isLoading: Boolean = false
-)
-
-class TicketViewModel(var user: User?): ViewModel() {
-    private val _uiState = MutableStateFlow(TicketUiState())
-    val ticketUiState: StateFlow<TicketUiState> = _uiState.asStateFlow()
-    val ticketsRepository = AppContainer.ticketRepository
-
-    init {
-        if (user != null) {
-            _uiState.update { it.copy(
-                tickets = ticketsRepository.obtenerTickets(1)
-            )}
-        }
-    }
-
-    fun actualizarTickets(nuevosTickets: List<Promocion>) {
-        _uiState.update {
-            it.copy(
-                tickets = nuevosTickets
-            )
-        }
-    }
-
-    fun canjearPromocion(usuarioID: Long, promocion: Promocion): Boolean {
-        val canjeado = ticketsRepository.canjearPromocion(usuarioID, promocion)
-        if (canjeado) {
-            actualizarTickets(_uiState.value.tickets.plus(promocion))
-        }
-        return canjeado
-    }
-}
-class TicketViewModelFactory(
-    private val user: User?
-) : ViewModelProvider.Factory {
-
-    override fun <T : ViewModel> create(
-        modelClass: Class<T>,
-        extras: CreationExtras
-    ): T {
-
-        if (modelClass.isAssignableFrom(TicketViewModel::class.java)) {
-            @Suppress("UNCHECKED_CAST")
-            return TicketViewModel(user) as T
-        }
-
-        throw IllegalArgumentException("ViewModel desconocido")
-    }
+data class TicketUiState(val tickets: List<TicketDto> = emptyList(), val isLoading: Boolean = false, val error: String? = null)
+class TicketViewModel : ViewModel() {
+ private val _uiState = MutableStateFlow(TicketUiState())
+ val ticketUiState = _uiState.asStateFlow()
+ private val repository = AppContainer.ticketRepository
+ private var token: String? = null
+ private var usuarioId: Long? = null
+ private var job: Job? = null
+ fun sincronizarSesion(id: Long?, jwt: String?) {
+  if (usuarioId == id && token == jwt) return
+  job?.cancel()
+  usuarioId = id
+  token = jwt
+  _uiState.value = TicketUiState()
+  cargarTickets()
+ }
+ private fun mensaje(e: Exception): String = when ((e as? HttpException)?.code()) {
+  401, 403 -> "Sesión no autorizada. Inicia sesión nuevamente."
+  400 -> "La promoción no está disponible."
+  404 -> "No se encontró la promoción."
+  409 -> "Ya tienes un ticket para esta promoción."
+  else -> "No se pudo conectar con el servicio de tickets. Intenta nuevamente."
+ }
+ fun cargarTickets() {
+  val jwt = token?.takeIf { it.isNotBlank() } ?: return
+  val id = usuarioId ?: return
+  if (id <= 0 || job?.isActive == true) return
+  job = viewModelScope.launch {
+   _uiState.update { it.copy(isLoading = true, error = null) }
+   try {
+    val tickets = repository.obtenerTickets(jwt).filter { it.usuarioId == id }
+    _uiState.value = TicketUiState(tickets)
+   } catch (e: CancellationException) { throw e }
+   catch (e: Exception) { _uiState.update { it.copy(isLoading = false, error = mensaje(e)) } }
+  }
+ }
+ suspend fun canjearPromocion(id: Long, promocion: Promocion): Boolean {
+  val jwt = token?.takeIf { it.isNotBlank() } ?: return false
+  if (id != usuarioId || id <= 0 || _uiState.value.isLoading) return false
+  _uiState.update { it.copy(isLoading = true, error = null) }
+  try {
+   val ticket = repository.canjearPromocion(jwt, promocion.id)
+   if (token != jwt || usuarioId != id || ticket.usuarioId != id) return false
+   _uiState.update { it.copy(tickets = listOf(ticket) + it.tickets.filter { t -> t.id != ticket.id }) }
+   return true
+  } catch (e: CancellationException) { throw e }
+  catch (e: Exception) {
+   if (token == jwt && usuarioId == id) _uiState.update { it.copy(error = mensaje(e)) }
+   return false
+  } finally {
+   if (token == jwt && usuarioId == id) _uiState.update { it.copy(isLoading = false) }
+  }
+ }
 }

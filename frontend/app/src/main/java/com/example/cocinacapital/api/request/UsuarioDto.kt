@@ -3,6 +3,7 @@ package com.example.cocinacapital.api.request
 import com.example.cocinacapital.data.model.Preferencia
 import com.example.cocinacapital.data.model.SubtipoPreferencia
 import com.example.cocinacapital.data.model.Tarjeta
+import com.google.gson.annotations.SerializedName
 
 data class UsuarioDto(
     val email: String,
@@ -11,18 +12,22 @@ data class UsuarioDto(
     val urlFoto: String? = null,
     val preferenciasInicial: List<Preferencia> = emptyList(),
     val tarjetas: List<Tarjeta> = emptyList(),
-    val ubicacionID: Long? = null
-) {
-    val preferencias: List<Preferencia> = preferenciasInicial.map { preferencia ->
+    val ubicacionID: Long? = null,
 
-        preferencia.copy(
-            listaPreferencia = preferencia.listaPreferencia.mapNotNull { nombreEnum ->
-                SubtipoPreferencia.entries
-                    .firstOrNull { it.name == nombreEnum }
-                    ?.descr
-            }
-        )
-    }
+    @SerializedName("usuarioID")
+    val usuarioID: Long? = null
+) {
+    val preferencias: List<Preferencia> =
+        preferenciasInicial.map { referencia ->
+
+            referencia.copy(
+                listaPreferencia = referencia.listaPreferencia.mapNotNull { nombreEnum ->
+                    SubtipoPreferencia.entries
+                        .firstOrNull { it.name == nombreEnum }
+                        ?.descr
+                }
+            )
+        }
 
     init {
         require(email.isNotBlank()) {
@@ -52,9 +57,5 @@ data class UsuarioDto(
         require(ubicacionID == null || ubicacionID > 0) {
             "El ID de ubicación debe ser un número positivo"
         }
-
-
     }
-
-
 }
