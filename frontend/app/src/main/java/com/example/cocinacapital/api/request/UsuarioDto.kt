@@ -13,16 +13,17 @@ data class UsuarioDto(
     val tarjetas: List<Tarjeta> = emptyList(),
     val ubicacionID: Long? = null
 ) {
-    val preferencias: List<Preferencia> = preferenciasInicial.map { preferencia ->
+    val preferencias: List<Preferencia> =
+        preferenciasInicial.map { preferencia ->
 
-        preferencia.copy(
-            listaPreferencia = preferencia.listaPreferencia.mapNotNull { nombreEnum ->
-                SubtipoPreferencia.entries
-                    .firstOrNull { it.name == nombreEnum }
-                    ?.descr
-            }
-        )
-    }
+            preferencia.copy(
+                listaPreferencias = preferencia.listaPreferencias.mapNotNull { nombreEnum ->
+                    SubtipoPreferencia.entries
+                        .firstOrNull { it.name == nombreEnum }
+                        ?.name
+                }
+            )
+        }
 
     init {
         require(email.isNotBlank()) {

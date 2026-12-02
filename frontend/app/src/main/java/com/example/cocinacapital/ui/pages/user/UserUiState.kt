@@ -7,7 +7,6 @@ import com.example.cocinacapital.api.request.UsuarioDto
 import com.example.cocinacapital.api.request.UsuarioLogin
 import com.example.cocinacapital.api.response.AuthResponse
 import com.example.cocinacapital.data.AppContainer
-import com.example.cocinacapital.data.model.Preferencia
 import com.example.cocinacapital.data.model.Tarjeta
 import com.example.cocinacapital.data.model.User
 import com.example.cocinacapital.ui.EstadoUsuario
@@ -91,9 +90,7 @@ class UserViewModel: ViewModel() {
                 )
             }
             try {
-                Log.d("REGISTER", "2. Enviando petición")
                 val result: AuthResponse = authRepository.register(toDto(user))
-                Log.d("REGISTER", "3. Respuesta recibida: $result")
                 val nuevoUser = toEntity(result.usuarioDto)
                 _uiState.update {
                     it.copy(
@@ -118,32 +115,37 @@ class UserViewModel: ViewModel() {
     }
 
     // Actualizar usuario
-    fun actualizarUsuario(user: User) {
+    fun actualizarUsuario(
+        user: User,
+        onSuccess: () -> Unit = {}
+    ) {
         viewModelScope.launch {
             _uiState.update {
-                it.copy(
-                    isLoading = true
-                )
+                it.copy(isLoading = true, error = null)
             }
+
             try {
-                val updateUser = authRepository.actualizarUsuario(userUiState.value.token, toUpdateDto(user))
+                val updateUser = authRepository.actualizarUsuario(
+                    _uiState.value.token,
+                    toUpdateDto(user)
+                )
+
                 val entity = toEntity(updateUser)
+
                 _uiState.update {
-                    it.copy(
-                        user = entity
-                    )
+                    it.copy(user = entity)
                 }
+
+                // Ejecutar solamente después de recibir la respuesta
+                onSuccess()
+
             } catch (e: Exception) {
                 _uiState.update {
-                    it.copy(
-                        error = e.message
-                    )
+                    it.copy(error = e.message ?: "Error al actualizar usuario")
                 }
             } finally {
                 _uiState.update {
-                    it.copy(
-                        isLoading = false
-                    )
+                    it.copy(isLoading = false)
                 }
             }
         }
@@ -232,9 +234,9 @@ class UserViewModel: ViewModel() {
             nombre = entity.name,
             hashPassword = entity.password,
             urlFoto = entity.foto?:"",
-            preferenciasInicial = entity.preferencias.toMutableList()?:mutableListOf(),
-            tarjetas = entity.tarjetas.toMutableList()?:mutableListOf(),
-            ubicacionID = entity.ubicacionID?:0
+            preferenciasInicial = entity.preferencias.toMutableList(),
+            tarjetas = entity.tarjetas.toMutableList(),
+            ubicacionID = entity.ubicacionID
         )
     }
 
@@ -243,8 +245,8 @@ class UserViewModel: ViewModel() {
             email = entity.email,
             nombre = entity.name,
             urlFoto = entity.foto?:"",
-            preferenciasInicial = entity.preferencias.toMutableList()?:mutableListOf(),
-            ubicacionID = entity.ubicacionID?:0
+            preferenciasInicial = entity.preferencias.toMutableList(),
+            ubicacionID = entity.ubicacionID
         )
     }
 
@@ -254,9 +256,9 @@ class UserViewModel: ViewModel() {
             name = usuario.nombre,
             password = usuario.hashPassword,
             foto = usuario.urlFoto?:"",
-            preferencias = usuario.preferencias.toMutableList()?:mutableListOf(),
-            tarjetas = usuario.tarjetas.toMutableList()?:mutableListOf(),
-            ubicacionID = usuario.ubicacionID?:0
+            preferencias = usuario.preferencias.toMutableList(),
+            tarjetas = usuario.tarjetas.toMutableList(),
+            ubicacionID = usuario.ubicacionID
         )
     }
 }

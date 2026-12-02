@@ -71,26 +71,26 @@ enum class SubtipoPreferencia(
     ),
 
     // MONETARIA
-    MENOS_5(
+    MENOS_5000(
         TipoPreferencia.MONETARIA,
         "Menos de $5.000",
         "",
         null),
-    BETWEEN_5_10(
+    BETWEEN_5000_10000(
         TipoPreferencia.MONETARIA,
         "$5.000 - $10.000",
         "",
         null),
-    BETWEEN_10_15(
+    BETWEEN_10000_15000(
         TipoPreferencia.MONETARIA,
         "$10.000 - $15.000",
         "",
         null),
-    BETWEEN_15_25(
+    BETWEEN_15000_25000(
         TipoPreferencia.MONETARIA,
         "$15.000 - $25.000",
         "", null),
-    MAS_25(
+    MAS_25000(
         TipoPreferencia.MONETARIA,
         "Más de $25.000", "",
         null),
@@ -121,7 +121,7 @@ enum class SubtipoPreferencia(
         "Comer algo rápido",
         "",
         null),
-    CAFE_CONVERSAR(
+    CAFE(
         TipoPreferencia.EXPERIENCIA,
         "Tomar un café y conversar",
         "",
@@ -157,8 +157,9 @@ data class Pregunta(
     val tipoPreferencia: TipoPreferencia
 )
 
-data class Opcion (
+data class Opcion(
     val answer: String,
-    val description: String,
+    val enumName: String,
+    val description: String? = null,
     val image: Int? = null
 )

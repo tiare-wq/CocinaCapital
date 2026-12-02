@@ -1,5 +1,6 @@
 package com.example.cocinacapital.ui.pages.perfil
 
+import android.util.Log
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
@@ -36,8 +37,8 @@ fun EditarPreferenciasScreen(
             mutableStateListOf<Boolean>().apply {
                 addAll(
                     pregunta.options.map { opcion ->
-                        preferenciaActual?.listaPreferencia?.contains(
-                            opcion.answer
+                        preferenciaActual?.listaPreferencias?.contains(
+                            opcion.enumName
                         ) == true
                     }
                 )
@@ -198,12 +199,12 @@ fun EditarPreferenciasScreen(
                                     pregunta.options.filterIndexed { opcionIndex, _ ->
                                         respuestas[index][opcionIndex]
                                     }.map {
-                                        it.answer
+                                        it.enumName
                                     }.toMutableList()
 
                                 Preferencia(
                                     tipoPreferencia = pregunta.tipoPreferencia,
-                                    listaPreferencia = opcionesSeleccionadas
+                                    listaPreferencias = opcionesSeleccionadas
                                 )
                             }.toMutableList()
 

@@ -8,3 +8,16 @@ spring:
     url: jdbc:postgresql://${DB_HOST}:5432/postgres
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
+
+logging:
+  level:
+    com.cocinacapital.usuarios: INFO
+    org.hibernate.SQL: INFO
+    org.hibernate.orm.jdbc.bind: INFO
+  file:
+    name: logs/usuario.log
+  logback:
+    rollingpolicy:
+      max-file-size: 10MB
+      max-history: 7
+

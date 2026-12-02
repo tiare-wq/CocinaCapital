@@ -12,6 +12,7 @@ class PreferenciaRepository {
         .map { culinaria ->
         Opcion(
             culinaria.descr,
+            culinaria.name,
             culinaria.alt,
             culinaria.imagen
         )
@@ -21,6 +22,7 @@ class PreferenciaRepository {
         .map { valores ->
             Opcion(
                 valores.descr,
+                valores.name,
                 "",
                 null
             )
@@ -30,6 +32,7 @@ class PreferenciaRepository {
         .map { experiencia ->
         Opcion(
             experiencia.descr,
+            experiencia.name,
             "",
             null
         )

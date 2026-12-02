@@ -97,7 +97,7 @@ class PromocionRepository {
 
         // Evitar que una lista nula provoque un fallo en flatMap
         val opcionesPreferidas = preferencias
-            .flatMap { it.listaPreferencia.orEmpty() }
+            .flatMap { it.listaPreferencias.orEmpty() }
             .toSet()
 
         val promociones = getAllPromociones()
